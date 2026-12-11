@@ -92,7 +92,7 @@
         canvas.width = width;
         canvas.height = height;
       }
-      const scale = ratio * Math.max(1.55, Math.min(canvas.clientWidth / 245, canvas.clientHeight / 180, 3.5));
+      let scale = ratio * Math.max(1.55, Math.min(canvas.clientWidth / 245, canvas.clientHeight / 180, 3.5));
       let target = {x:player.x, y:player.y - 12};
       for (const gate of facilities.gates) {
         const age = now - pulses[gate.id];
@@ -101,6 +101,21 @@
           target.x += (gate.x - player.x) * weight;
           target.y += (gate.y - player.y) * weight;
         }
+      }
+      // The lift travels along the shaft between the two landing coordinates.
+      let actor=player;
+      if (this.lift && !this.reducedMotion.matches) {
+        const ride=Math.min(1,(now-this.lift.start)/650);
+        const f=ride*ride*(3-2*ride);
+        actor={...player,x:275,y:this.lift.from+(this.lift.to-this.lift.from)*f};
+        target={x:actor.x,y:actor.y-12};
+      }
+      if(this.finalPowerAt !== undefined && !this.reducedMotion.matches) {
+        const age=now-this.finalPowerAt;
+        const overview=Math.max(0,Math.min(1,age/650,(3000-age)/650));
+        scale+=(Math.min(width/980,height/740)-scale)*overview;
+        target.x+=(324-target.x)*overview;
+        target.y+=(182-target.y)*overview;
       }
       if (!this.camera || this.lastScale !== scale || this.reducedMotion.matches ||
         Math.hypot(target.x - this.camera.x, target.y - this.camera.y) > 110) {
@@ -116,7 +131,9 @@
       ctx.imageSmoothingEnabled = false;
       this.rect(0, 0, width, height, "#0a101b");
       ctx.setTransform(scale, 0, 0, scale, Math.round(width / 2 - this.camera.x * scale), Math.round(height / 2 - this.camera.y * scale));
-      for (let x=-680;x<1450;x+=28) for (let y=-650;y<1100;y+=34) {
+      const left=Math.floor((this.camera.x-width/(2*scale))/28)*28;
+      const top=Math.floor((this.camera.y-height/(2*scale))/34)*34;
+      for(let x=left;x<left+width/scale+56;x+=28) for(let y=top;y<top+height/scale+68;y+=34) {
         const seed=Math.abs(x*19+y*37);
         this.rect(x+seed%23,y+seed%29,1,1,seed%3 ? "#304655" : "#748891");
       }
@@ -125,7 +142,11 @@
       this.drawLighting(model, now, pulses);
       this.drawEquipment(model, active, nearest);
       this.drawDoors(player, elapsed);
-      if (active) this.drawEngineer(player, now);
+      if(this.lift && !this.reducedMotion.matches) {
+        this.rect(actor.x-16,actor.y-3,32,9,"#57747b");
+        this.rect(actor.x-16,actor.y+5,32,2,"#e9ac69");
+      }
+      if (active) this.drawEngineer(actor, now);
 
       return true;
     }
@@ -196,6 +217,8 @@
         this.rect(x-ctx.measureText(text).width/2-3,y-5,ctx.measureText(text).width+6,10,"#101a24");
         ctx.fillStyle=color; ctx.fillText(text,x,y);
       };
+      for(const x of [259,289]) this.rect(x,-64,3,92,"#465965");
+      for(let y=-55;y<28;y+=12) this.rect(259,y,33,2,"#293b4a");
       for (const p of facilities.passages) {
         this.rect(p.x,p.y,p.w,p.h,"#364653");
         this.rect(p.x+2,p.y+2,p.w-4,p.h-4,"#202f3c");
@@ -245,7 +268,7 @@
         this.rect(-7,-1,14,3,"#d8995f");this.rect(-1,-7,3,14,"#d8995f");ctx.restore();
         this.glow(744,270,15,"#edc97880");
       }
-      if(model.repairs.includes("teaching")) {
+      if(model.repairs.includes("teaching") && !model.logs.includes("certificates")) {
         const feed=Math.max(0,Math.min(1,(now-(pulses.teaching??-2000))/1300));
         this.rect(315,452,10,4+feed*12,"#efe3ba");
         this.rect(317,455,6,1,"#94794c");
@@ -281,6 +304,13 @@
         this.line(route, powered ? "#4dd6bf" : "#346064", 2);
         const start = pulses[id];
         if (start !== undefined && !this.reducedMotion.matches) this.drawPulse(route, (now - start) / 1250);
+      }
+      if(this.finalPowerAt !== undefined) {
+        for(const [index,[x,y]] of [[485,135],[275,330],[485,330]].entries()) {
+          const route=[[x,y],[x, y<200?96:292],[320,y<200?96:292],[320,96],[275,96],[275,-72],[322,-72],[322,-144]];
+          this.line(route,model.core?"#56c7ad":"#477378",1);
+          if(!this.reducedMotion.matches) this.drawPulse(route,(now-this.finalPowerAt-index*80)/1250);
+        }
       }
       if (model.core) {
         this.glow(320, 53, 102, "#5af1d16c");
@@ -335,7 +365,10 @@
         const color = focused ? "#cefff4" : model.logs.includes(item.id) ? live : usable ? emergency : "#92a2aa";
         this.drawObject(item.icon, x, y, color);
         if(item.id==="graduation" && model.logs.includes("graduation") && this.photo.naturalWidth) ctx.drawImage(this.photo,x-5,y-7,10,14);
-        if(item.id==="medal" && model.repairs.includes("robotics")) this.rect(x+2,y+1,2,2,"#fff1b6");
+        if(item.id==="medal" && model.repairs.includes("robotics")) {
+          const reflection=this.reducedMotion.matches ? 1 : (1+Math.sin(performance.now()/650))/2;
+          this.rect(x+1,y,2,2,"rgba(255,247,189,"+reflection+")");
+        }
         const markerY = y - 13;
         ctx.save();
         ctx.translate(x, markerY);

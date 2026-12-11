@@ -27,7 +27,7 @@
   const entry = (id) => '<details class="entry"><summary>'+stories[id].title+'</summary><p>'+stories[id].text+'</p></details>';
   function archive() {
     return Object.entries(projects).map(([id,p]) => `<article class="archive-record">
-      <p class="eyebrow">SITE 1101 · Project ${p.number}</p><h3>${p.title}</h3><p>${p.text}</p>
+      <p class="eyebrow">SITE 1101 · Project ${p.number}${id==="teaching"?" · Hour of Code":""}</p><h3>${p.title}</h3><p>${p.text}</p>
       <figure><img src="assets/portfolio/${p.image}" alt="${p.alt}"><figcaption>${p.caption}</figcaption></figure>
       ${p.thumbnail ? '<figure><img src="assets/portfolio/'+p.thumbnail+'" alt="Opening title of the team video"><figcaption>Team video thumbnail</figcaption></figure>' : ''}
       <a class="button primary" href="${p.video}">Watch project video ↗</a> <a href="index.html?room=${id}">Visit ${p.room}</a>
@@ -83,5 +83,5 @@
       });
     } else api.panel("Arrivals","Shift terminal","<p>Walk east to the Logic Relay, south to Crew Quarters, or follow the lower corridor to the Teaching Deck and Motor Bay. Repair all three circuits to power the coil lift.</p>");
   }
-  window.stationMissions={open,journal,portfolio,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?response[id]:hints[id]};
+  window.stationMissions={open,journal,portfolio,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?undefined:hints[id]};
 })();

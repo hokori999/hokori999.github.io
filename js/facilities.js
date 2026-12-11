@@ -20,6 +20,7 @@
     teaching:[[275,330],[310,330],[310,355],[320,355],[320,395],[320,453]],
     robotics:[[485,330],[536,330],[536,294],[646,294],[700,294],[700,268],[742,268]]
   };
+  layout.rooms.find(room => room.id === "coil").title = "Coil lift hall";
   layout.rooms.push(...rooms);
   layout.walkable.push(...rooms,...passages);
   function blocked(x,y,repairs) {
