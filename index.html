@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101419">
+  <title>Home · Tesla Station</title>
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script><script src="js/layout.js" defer></script><script src="js/portfolio.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html"><span class="station-mark" aria-hidden="true"></span><span>Tesla<span class="brand-light">Station</span></span></a>
+      <nav aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a></nav>
+      <span class="header-caption">ADA UNIVERSITY <span></span> SITE 1101</span>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="intro home-intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow hero-label"><span class="signal-dot"></span> Leyla Babayeva · Engineering portfolio</p>
+        <h1 id="page-title">Tesla <em>Station</em></h1>
+        <p class="intro-copy">I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here. I like problems where I can follow an idea from a page all the way to something I can see working. That’s why I wanted my portfolio to be a place you could explore. Pick up your tools at the airlock and come find out what I’ve been working on.</p>
+      </div>
+      <figure class="profile"><img src="assets/portfolio/leyla-graduation.webp" alt="Leyla Babayeva at her ADA School graduation" width="1050" height="1400"><figcaption><strong>Leyla Babayeva</strong><span>BSEEE · First year</span><span>ADA University</span></figcaption></figure>
+    </section>
+    <section class="station" aria-labelledby="shift-title">
+      <div class="game-panel">
+        <div class="game-header">
+          <div><p class="eyebrow"><span class="signal-dot"></span> Station deck</p><h2 id="shift-title">Arrivals</h2></div>
+          <div class="game-actions"><button type="button" class="small-button" id="hint">Hint</button><button type="button" class="small-button" id="reset">Reset</button></div>
+        </div>
+        <div class="viewport" id="viewport">
+          <img class="map-preview" src="assets/game/station-deck.png" alt="">
+          <canvas id="deck" width="640" height="400" tabindex="0" aria-label="Tesla Station deck. Use WASD or arrows to walk and E or Space to interact. Use Room directory to travel directly."></canvas>
+          <div class="map-caption"><span class="map-cross" aria-hidden="true"></span><span id="map-room">ARRIVALS</span></div>
+          <div class="open-shift" id="open-shift">
+            <div><button id="start" type="button" class="button primary">Start Shift <span aria-hidden="true">↗</span></button><p>Walk the deck. Bring the power back.</p></div>
+          </div>
+        </div>
+        <div class="game-controls">
+          <div class="desktop-guide"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div><span>Move</span></div>
+          <div class="touch-pad" aria-label="Movement controls">
+            <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
+            <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
+            <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
+            <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
+          </div>
+          <button type="button" class="button interact" id="interact"><kbd>E</kbd> Interact</button>
+        </div>
+        <p class="nearby" id="nearby" role="status">Start your shift to move around the station.</p>
+        <noscript><p class="nearby">Enable JavaScript to play. About and Projects can be read directly.</p></noscript>
+      </div>
+
+      <aside class="shift-panel" aria-labelledby="objective-title">
+        <div class="shift-top"><p class="eyebrow">Shift objective</p><span class="status-label" id="power-status">Emergency power</span></div>
+        <h2 id="objective-title">Restore station power</h2>
+        <p id="objective" aria-live="polite">Check the Arrivals terminal, repair the three circuits, then energize the Tesla Core.</p>
+        <div class="circuit-meter" id="circuit-meter" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="readout" id="readout" role="status">0 / 3 CIRCUITS ONLINE</p>
+        <ul class="mission-list">
+          <li data-circuit="logic"><span class="circuit-symbol" aria-hidden="true">◇</span><div><strong>Logic Relay</strong><small>Signal channels</small></div><span class="circuit-state">Offline</span></li>
+          <li data-circuit="teaching"><span class="circuit-symbol" aria-hidden="true">◇</span><div><strong>Teaching Deck</strong><small>Command sequence</small></div><span class="circuit-state">Offline</span></li>
+          <li data-circuit="robotics"><span class="circuit-symbol" aria-hidden="true">◇</span><div><strong>Motor Bay</strong><small>Rover alignment</small></div><span class="circuit-state">Offline</span></li>
+        </ul>
+        <details class="directory">
+          <summary>Room directory</summary>
+          <div class="room-links" aria-label="Travel directly">
+            <button type="button" data-travel="airlock">Arrivals</button>
+            <button type="button" data-travel="coil">Tesla Core</button>
+            <button type="button" data-travel="logic">Logic Relay</button>
+            <button type="button" data-travel="crew">Crew Quarters</button>
+            <button type="button" data-travel="teaching">Teaching Deck</button>
+            <button type="button" data-travel="robotics">Motor Bay</button>
+          </div>
+        </details>
+      </aside>
+    </section>
+    <dialog id="station-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-heading"><div><p class="eyebrow" id="dialog-label"></p><h2 id="dialog-title"></h2></div><button type="button" class="small-button" id="close-dialog" aria-label="Close panel">✕</button></div>
+      <div id="dialog-content"></div>
+    </dialog>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="foot-brand" href="index.html"><span class="station-mark" aria-hidden="true"></span> Tesla Station</a>
+      <p>Leyla Babayeva · Engineering portfolio</p>
+      <a class="repo-link" id="repository" href="https://github.com/hokori999"><span class="repo-icon" aria-hidden="true"></span><span>GitHub profile</span></a>
+    </div>
+  </footer>
+</body>
+</html>
