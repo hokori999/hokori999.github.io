@@ -216,3 +216,4 @@ dialog::backdrop { background: #060b12ce; }
   nav a { padding-inline: .25rem; font-size: .8rem; }
   .interact kbd { display: none; }
 }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .9rem; }
