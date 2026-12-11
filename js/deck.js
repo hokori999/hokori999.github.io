@@ -36,7 +36,7 @@
   const branches = {
     logic: [[609, 81], [609, 101], [444, 101], [444, 104], [411, 104], [411, 101], [399, 101], [399, 79], [357, 79]],
     teaching: [[400, 276], [400, 264], [328, 264], [328, 161], [328, 158], [395, 158], [395, 79], [357, 79]],
-    robotics: [[610, 276], [610, 300], [445, 300], [399, 300], [399, 196], [328, 196], [328, 158], [395, 158], [395, 79], [357, 79]]
+    robotics: [[610, 276], [610, 300], [445, 300], [328, 300], [328, 158], [395, 158], [395, 79], [357, 79]]
   };
   const circuits = Object.keys(branches);
   const emergency = "#e69b58";
@@ -188,7 +188,7 @@
         const { x, y } = item.position;
         const focused = item === nearest;
         const usable = !item.requires || (item.requires === "core" ? model.core : model.repairs.includes(item.requires));
-        const color = focused ? "#cefff4" : usable ? emergency : "#92a2aa";
+        const color = focused ? "#cefff4" : model.logs.includes(item.id) ? live : usable ? emergency : "#92a2aa";
         this.drawObject(item.icon, x, y, color);
         const markerY = y - 13;
         ctx.save();

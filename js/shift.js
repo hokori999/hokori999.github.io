@@ -32,6 +32,8 @@
   const keys = new Set();
   const pointers = new Map();
   const pulses = {};
+  const pendingPulses = new Set();
+  const crewItems = ["graduation", "medal", "chess"];
 
   let model = load();
   let active = false;
@@ -42,6 +44,8 @@
   let panelCleanup;
   let dirty = false;
   let viewportReady = false;
+  let coreTimer;
+  let finaleTimer;
   const player = { ...layout.spawn, facing: 0, moving: false };
 
   function blank() {
@@ -130,6 +134,8 @@
     power.classList.toggle("online", online);
     power.textContent = model.core ? "Full power" : online ? "Core ready" : "Emergency power";
     find("#readout").textContent = `${count} / ${circuits.length} CIRCUITS ONLINE`;
+    const crewProgress = `${crewItems.filter((item) => model.logs.includes(item)).length} / ${crewItems.length} crew logs discovered`;
+    if (find("#crew-progress").textContent !== crewProgress) find("#crew-progress").textContent = crewProgress;
     find("#objective-title").textContent = model.core ? "Station online" : online ? "Energize the Tesla Core" : "Restore station power";
     find("#objective").textContent = model.core
       ? "Shift complete. Keep exploring the deck or revisit the project and crew logs."
@@ -203,6 +209,33 @@
     if (afterOpen) panelCleanup = afterOpen(content);
   }
 
+  function repair(id) {
+    if (model.repairs.includes(id)) return false;
+    model.repairs.push(id);
+    pendingPulses.add(id);
+    updateStatus();
+    save();
+    return true;
+  }
+
+  function energize(showFinale) {
+    if (coreTimer !== undefined || model.core || model.repairs.length !== circuits.length) return;
+    const source = document.activeElement;
+    dialog.close();
+    const started = performance.now();
+    for (const [index, id] of circuits.entries()) pulses[id] = started + index * 110;
+    find("#objective").textContent = "Sending power from the repaired circuits to the Tesla coil…";
+    coreTimer = setTimeout(() => {
+      coreTimer = undefined;
+      model.core = true;
+      updateStatus();
+      save();
+      finaleTimer = setTimeout(() => {
+        if (!dialog.open && roomAt(player)?.id === "coil" && document.activeElement !== source) showFinale();
+      }, motion.matches ? 0 : 500);
+    }, motion.matches ? 0 : 1510);
+  }
+
   function interactWithObject() {
     if (!active) return;
     refreshNearby();
@@ -210,13 +243,9 @@
       nearby.textContent = "Walk closer to a marked object to interact.";
       return;
     }
-    if (window.stationMissions) {
-      window.stationMissions.open(nearest, {
-        panel, model, motion, updateStatus, save, pulses
-      });
-      return;
-    }
-    panel(find("#shift-title").textContent, nearest.title, "<p>Use the room directory or walk through a connecting corridor to explore the deck.</p>");
+    window.stationMissions.open(nearest, {
+      panel, model, motion, updateStatus, save, repair, energize, isEnergizing: () => coreTimer !== undefined
+    });
   }
 
   function resetShift() {
@@ -225,6 +254,10 @@
       <button type="button" class="button primary" data-confirm>Reset shift</button></div>`, (body) => {
       body.querySelector("[data-cancel]").onclick = () => dialog.close();
       body.querySelector("[data-confirm]").onclick = () => {
+        clearTimeout(coreTimer);
+        clearTimeout(finaleTimer);
+        coreTimer = undefined;
+        pendingPulses.clear();
         model = blank();
         for (const id of circuits) delete pulses[id];
         updateStatus();
@@ -240,7 +273,7 @@
     const fallback = model.core ? "The station is online. Visit Crew Quarters for Leyla’s personal logs."
       : model.repairs.length === circuits.length ? "Return to the Tesla Core and use its master switch."
         : roomDescriptions[room] || "Use the Room directory for a quick trip or follow the corridors on the map.";
-    const hint = window.stationMissions?.hint(room, model) || fallback;
+    const hint = window.stationMissions.hint(room, model) || fallback;
     panel("Shift controls", "Hint", `<p>${hint}</p>`);
   }
 
@@ -303,6 +336,8 @@
   dialog.addEventListener("close", () => {
     if (panelCleanup) panelCleanup();
     panelCleanup = undefined;
+    for (const id of pendingPulses) pulses[id] = performance.now();
+    pendingPulses.clear();
     if (focusBack instanceof HTMLElement && focusBack.isConnected) {
       focusBack.focus({ preventScroll: true });
     }
