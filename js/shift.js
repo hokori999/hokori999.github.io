@@ -220,7 +220,6 @@
 
   function energize(showFinale) {
     if (coreTimer !== undefined || model.core || model.repairs.length !== circuits.length) return;
-    const source = document.activeElement;
     dialog.close();
     const started = performance.now();
     for (const [index, id] of circuits.entries()) pulses[id] = started + index * 110;
@@ -231,7 +230,7 @@
       updateStatus();
       save();
       finaleTimer = setTimeout(() => {
-        if (!dialog.open && roomAt(player)?.id === "coil" && document.activeElement !== source) showFinale();
+        if (!dialog.open && roomAt(player)?.id === "coil") showFinale();
       }, motion.matches ? 0 : 500);
     }, motion.matches ? 0 : 1510);
   }
@@ -324,11 +323,16 @@
   if (layout.rooms.some((room) => room.id === requested)) {
     activate(roomPosition(requested), false);
   } else if (page === "about") {
-    const position = model.position?.page === "about" ? model.position : roomPosition("crew");
+    const resume = history.state?.teslaAbout && model.position?.page === "about";
+    const position = resume ? model.position : roomPosition("crew");
     activate(position, false);
+    history.replaceState({ ...history.state, teslaAbout: true }, "");
   }
   start.textContent = model.position && !active ? "Resume Shift ↗" : "Start Shift ↗";
-  start.addEventListener("click", () => activate(model.position || layout.spawn));
+  start.addEventListener("click", () => {
+    activate(model.position || layout.spawn);
+    find(".game-controls").scrollIntoView({ block: "nearest" });
+  });
   interact.addEventListener("click", interactWithObject);
   find("#hint").addEventListener("click", showHint);
   find("#reset").addEventListener("click", resetShift);

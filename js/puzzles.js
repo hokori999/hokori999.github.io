@@ -122,6 +122,7 @@
     const feedback = body.querySelector(".puzzle-feedback");
     const run = body.querySelector("[data-run]");
     const clear = body.querySelector("[data-clear]");
+    let dragged;
     let timer;
     let running = false;
 
@@ -138,10 +139,30 @@
         button.textContent = command ? `${index + 1}. ${commands[command]}` : `${index + 1}. Empty`;
         button.setAttribute("aria-label", command ? `Remove step ${index + 1}, ${commands[command]}` : `Step ${index + 1} empty`);
         button.setAttribute("aria-disabled", String(!command || running));
+        button.draggable = Boolean(command && !running);
       });
-      addButtons.forEach((button) => button.setAttribute("aria-disabled", String(running || sequence.length === slots.length)));
+      const canAdd = !running && sequence.length < slots.length;
+      addButtons.forEach((button) => {
+        button.setAttribute("aria-disabled", String(!canAdd));
+        button.draggable = canAdd;
+      });
       clear.setAttribute("aria-disabled", String(running));
       run.setAttribute("aria-disabled", String(running));
+    }
+
+    function startDrag(event, command, index) {
+      if (!event.currentTarget.draggable || !command) {
+        event.preventDefault();
+        return;
+      }
+      dragged = { command, index };
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", commands[command]);
+    }
+
+    function endDrag() {
+      dragged = undefined;
+      slots.forEach((slot) => slot.classList.remove("drop-target"));
     }
 
     function resetBoard() {
@@ -150,6 +171,8 @@
     }
 
     addButtons.forEach((button) => {
+      button.ondragstart = (event) => startDrag(event, button.dataset.command);
+      button.ondragend = endDrag;
       button.onclick = () => {
         if (running || sequence.length === slots.length) return;
         sequence.push(button.dataset.command);
@@ -158,6 +181,26 @@
       };
     });
     slots.forEach((button, index) => {
+      button.ondragstart = (event) => startDrag(event, sequence[index], index);
+      button.ondragend = endDrag;
+      button.ondragover = (event) => {
+        if (!dragged || running) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        button.classList.add("drop-target");
+      };
+      button.ondragleave = () => button.classList.remove("drop-target");
+      button.ondrop = (event) => {
+        if (!dragged || running) return;
+        event.preventDefault();
+        const { command, index: origin } = dragged;
+        if (origin !== undefined) sequence.splice(origin, 1);
+        const destination = Math.min(index, sequence.length);
+        sequence.splice(destination, 0, command);
+        endDrag();
+        updateBlocks();
+        feedback.textContent = `Placed ${commands[command]} at step ${destination + 1}.`;
+      };
       button.onclick = () => {
         if (running || !sequence[index]) return;
         sequence.splice(index, 1);
@@ -214,7 +257,7 @@
     return () => clearTimeout(timer);
   }
 
-  const bugMarkup = `<p>Add three command blocks to guide the bug to the goal. It starts in row 3, column 1, facing east. A wall is two squares ahead. Select a filled slot to remove its block.</p>
+  const bugMarkup = `<p>The bug starts in row 3, column 1, facing east. A wall is two squares ahead. Drag or select three blocks to reach the goal. Select a filled slot to remove its block.</p>
     <div class="bug-board" role="img" aria-label="Five by five board. Bug starts in row 3, column 1 facing east. Wall at row 3, column 3. Goal at row 1, column 2.">
       ${Array.from({ length: boardSize ** 2 }, (_, index) => {
         const tile = { x: index % boardSize, y: Math.floor(index / boardSize) };

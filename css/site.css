@@ -26,6 +26,7 @@ body {
 a { color: inherit; }
 button, select { font: inherit; }
 button { color: inherit; cursor: pointer; }
+button, summary { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
 a:hover, summary:hover { color: var(--teal); }
 img { max-width: 100%; }
@@ -63,12 +64,12 @@ nav a[aria-current="page"] { border-color: var(--amber); color: var(--ink); }
 .header-caption span { width: 3px; height: 3px; background: var(--amber); }
 .eyebrow { color: var(--amber); font-weight: 680; }
 .signal-dot { display: inline-block; width: 7px; height: 7px; background: var(--amber); margin-right: .28rem; box-shadow: 0 0 10px #ffbc7060; }
-.intro { padding: 2.5rem 0 2rem; }
+.intro { padding: 1.9rem 0 1.55rem; }
 .home-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; }
 .inner-intro { padding-bottom: 1.7rem; }
-.intro h1 { font-size: clamp(2.75rem, 6.6vw, 5.5rem); font-weight: 760; line-height: .98; letter-spacing: -.072em; margin: .45rem 0 .9rem; }
+.intro h1 { font-size: clamp(2.75rem, 6.2vw, 4.85rem); font-weight: 700; line-height: 1; letter-spacing: -.048em; margin: .45rem 0 .75rem; }
 .intro h1 em { font-style: normal; color: var(--amber); }
-.intro-copy { max-width: 67ch; color: var(--muted); font-size: clamp(.9rem, 1.35vw, 1.02rem); }
+.intro-copy { max-width: 75ch; color: var(--muted); font-size: clamp(.9rem, 1.35vw, 1.02rem); }
 .profile {
   display: flex; align-items: center; gap: .9rem; min-width: 205px;
   padding: .65rem; border: 1px solid var(--line); background: #181d23;
@@ -92,7 +93,7 @@ nav a[aria-current="page"] { border-color: var(--amber); color: var(--ink); }
 .button.primary { color: #23170d; background: var(--amber); border-color: var(--amber); }
 .button.primary:hover { background: #ffd19d; border-color: #ffd19d; }
 button:disabled { opacity: .55; cursor: default; }
-.viewport { position: relative; overflow: hidden; isolation: isolate; background: #0a101b; aspect-ratio: 1.9; border-block: 1px solid var(--line); }
+.viewport { position: relative; width: 100%; overflow: hidden; isolation: isolate; background: #0a101b; aspect-ratio: 2.08; max-height: 425px; border-block: 1px solid var(--line); }
 .map-preview, #deck { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 #deck { visibility: hidden; }
 .viewport.ready #deck { visibility: visible; }
@@ -212,6 +213,9 @@ dialog::backdrop { background: #060b12ce; }
   .repo-link { margin-left: auto; }
 }
 @media (max-width: 360px) {
+  .header-inner { gap: .35rem; }
+  .brand { font-size: .92rem; gap: .4rem; }
+  .brand .station-mark { width: 22px; }
   nav { gap: .15rem; }
   nav a { padding-inline: .25rem; font-size: .8rem; }
   .interact kbd { display: none; }
@@ -235,7 +239,7 @@ dialog::backdrop { background: #060b12ce; }
 .wire-a { grid-area: wa; }
 .wire-b { grid-area: wb; }
 .output-wire { grid-area: wo; }
-.gate-unit { grid-area: gate; padding: .5rem .45rem; border: 1px solid #75858b; border-radius: 0 16px 16px 0; background: #25333b; text-align: center; font-size: .9rem; }
+.gate-unit { grid-area: gate; padding: .95rem .45rem; border: 1px solid #75858b; border-radius: 0 16px 16px 0; background: #25333b; text-align: center; font-size: .9rem; }
 .gate-output { grid-area: out; padding: .5rem .35rem; background: #26333a; color: var(--teal); border: 1px solid #627b82; font-size: .8rem; white-space: nowrap; }
 .input-wire, .output-wire { height: 2px; background: #56686b; }
 .input-wire.live, .output-wire.live { background: var(--teal); box-shadow: 0 0 8px #82e0d27a; }
@@ -261,6 +265,8 @@ dialog::backdrop { background: #060b12ce; }
 .command-slots, .command-options { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
 .command-slots > button { flex: 1 1 29%; padding-inline: .3rem; border-color: #617276; }
 .command-slots > button[aria-disabled=true] { border-style: dashed; }
+.command-slots > button.drop-target { background: #223b3b; border-color: var(--teal); color: var(--teal); }
+.command-slots > button[draggable=true], .command-options > button[draggable=true] { cursor: grab; }
 .command-options > button { padding-inline: .52rem; min-height: 41px; }
 .command-options > button[aria-disabled=true], .dialog-actions > button[aria-disabled=true] { opacity: .65; cursor: default; }
 .rover-track { display: block; width: min(100%, 390px); height: auto; margin-inline: auto; }
@@ -281,4 +287,5 @@ dialog::backdrop { background: #060b12ce; }
 .log-portrait { float: right; width: min(35%, 110px); margin: .1rem 0 .45rem .65rem; }
 .log-portrait img { width: 100%; }
 .dialog-actions > a:not(.button) { color: var(--teal); }
+@media (max-width: 440px) { .command-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .arena-bug { transition: none; } }

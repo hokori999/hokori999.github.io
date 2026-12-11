@@ -39,8 +39,8 @@ window.portfolio = {
       "number": 1,
       "room": "Logic Relay",
       "image": "logic-gate-example.png",
-      "alt": "Diagram of a two-input AND gate and its truth table",
-      "caption": "Illustrative AND gate and truth table",
+      "alt": "Two-input AND gate diagram showing input values 1 and 1 producing output 1",
+      "caption": "Illustrative AND gate with both inputs high",
       "thumbnail": "logic-video-thumbnail.jpg"
     },
     "teaching": {
