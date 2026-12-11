@@ -1,134 +1,87 @@
 (() => {
   "use strict";
-
   const { logs, projects } = window.portfolio;
-  const puzzles = window.stationPuzzles;
-  const crewItems = ["graduation", "medal", "chess"];
-  const repairText = {
-    logic: "Both signal channels passed. The Logic Relay is online.",
-    teaching: "Bug reached the goal. The Teaching Deck and the certificate printer have power.",
-    robotics: "Rover docked. The Motor Bay and the lab log have power."
+  const stories = {
+    graduation:{ title:"The graduation photograph", text:logs.graduation.text, short:"I graduated from ADA School with a 2.98 GPA. Now I’m studying for my BSEEE at ADA University." },
+    notebook:{title:"From physics to the workbench",text:logs.notebook.text,short:"What I love about physics is the moment a calculation turns into a prediction."},
+    certificates:{title:"The participation certificate",text:projects.teaching.text,short:"I translated the Bug Arena slides into Azerbaijani and adapted them for our lesson."},
+    medal:{title:"The swimming medal",text:logs.medal.text,short:"Before university, I swam competitively and earned medals. Choosing engineering as my career changed where I put my time."},
+    lab:{title:"The rover’s service log",text:projects.robotics.text,short:"I contacted faculty, reserved the sessions, and coordinated the arrangements. I also helped write the robot’s code."},
+    chess:{title:"The chessboard",text:logs.chess.text,short:"Chess and a long-running story both give me a reason to pay attention to an earlier move."},
+    books:{title:"Bookshelf",text:logs.chess.text,short:"When I have an evening away from coursework, I like to play chess, read, or watch a series."},
+    series:{title:"Series player",text:logs.chess.text,short:"Game of Thrones is one of my favourites."},
+    volleyball:{title:"Volleyball",text:logs.medal.text,short:"Swimming is a hobby for me now, and I also play volleyball for fun."},
+    future:{title:"A note to my future self",text:logs.future.text,short:logs.future.text.split(". ")[0]+"."}
   };
+  const response = {
+    logic:"The Graduation Darkroom door has power. Walk east from the relay and use the developing tray.",
+    teaching:"The certificate printer has power. Walk south from the Teaching Deck and collect the printout.",
+    robotics:"The pump is running. Follow the pipe east into the Aquatics Locker."
+  };
+  const titles = {logic:"Gate console",teaching:"Bug Arena",robotics:"Pump delivery"};
   const hints = {
-    logic: "Use both inputs for the AND gate’s high target. For the OR gate’s low target, neither input can be high.",
-    teaching: "Move forward one square, turn toward the goal, then move forward twice.",
-    robotics: "The guide track turns left at the marker. Try a turn close to 60 degrees.",
-    crew: "Look for the framed photo on the left wall, the medal on the right wall, and the board on the lower-right workbench."
+    logic:"The AND channel needs both inputs high. The OR alarm needs both inputs low.",
+    teaching:"Try Forward 1, Turn left, then Forward 2.",
+    robotics:"Turn left about 60 degrees at the bend to deliver the replacement part."
   };
-
-  function projectFigure(project) {
-    return `<figure class="dialog-media"><img src="assets/portfolio/${project.image}" alt="${project.alt}"><figcaption>${project.caption}</figcaption></figure>`;
+  const entry = (id) => '<details class="entry"><summary>'+stories[id].title+'</summary><p>'+stories[id].text+'</p></details>';
+  function archive() {
+    return Object.entries(projects).map(([id,p]) => `<article class="archive-record">
+      <p class="eyebrow">SITE 1101 · Project ${p.number}</p><h3>${p.title}</h3><p>${p.text}</p>
+      <figure><img src="assets/portfolio/${p.image}" alt="${p.alt}"><figcaption>${p.caption}</figcaption></figure>
+      ${p.thumbnail ? '<figure><img src="assets/portfolio/'+p.thumbnail+'" alt="Opening title of the team video"><figcaption>Team video thumbnail</figcaption></figure>' : ''}
+      <a class="button primary" href="${p.video}">Watch project video ↗</a> <a href="index.html?room=${id}">Visit ${p.room}</a>
+      </article>`).join("");
   }
-
-  function videoLink(project) {
-    return `<a class="button primary" href="${project.video}">Watch project video <span aria-hidden="true">↗</span></a>`;
+  function missionArchive(api) {
+    api.panel("Station records","Mission archive",archive());
   }
-
-  function showProject(id, api, firstRepair) {
-    const project = projects[id];
-    const title = firstRepair ? `${project.room} online` : project.title;
-    api.panel(project.room, title, `<p class="repair-banner">${repairText[id]}</p>
-      ${firstRepair ? `<h3 class="log-title">${project.title}</h3>` : ""}
-      <p>${project.text}</p>
-      ${projectFigure(project)}
-      <div class="dialog-actions">${videoLink(project)}<button class="button" type="button" data-replay>Replay repair</button></div>`, (body) => {
-      body.querySelector("[data-replay]").onclick = () => play(id, api);
+  function portfolio(api) {
+    api.panel("Instructor access","Read portfolio",`<img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><h3>Leyla Babayeva</h3><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p><h3>Personal field journal</h3>
+      ${["graduation","notebook","medal","chess","future"].map(entry).join("")}<h3>Mission archive</h3>${archive()}`);
+  }
+  function journal(api) {
+    const discovered=Object.keys(stories).filter(id=>api.model.logs.includes(id));
+    api.panel("Crew Archive","Field journal",discovered.length ? discovered.map(entry).join("") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>");
+  }
+  function discover(id,api) {
+    const first=!api.model.logs.includes(id);
+    const ids=id==="graduation"?["graduation","notebook"]:[id];
+    ids.forEach(key=>{if(!api.model.logs.includes(key)) api.model.logs.push(key);});
+    api.save();api.updateStatus();
+    const photo=id==="graduation" ? `<img class="reader-photo ${first?"develop":""}" src="assets/portfolio/leyla-graduation.webp" alt="Developed photograph of Leyla at her ADA School graduation">` : "";
+    api.panel("Leyla’s field journal",stories[id].title,`${photo}<p>${stories[id].short}</p>
+      ${id==="graduation"?"<p>"+stories.notebook.short+"</p>":""}${ids.map(entry).join("")}
+      <div class="dialog-actions"><button class="button" data-journal>Open field journal</button></div>`, body=>{
+      body.querySelector("[data-journal]").onclick=()=>journal(api);
     });
+    document.querySelector("#station-dialog").classList.add("discovery");
   }
-
-  function play(id, api) {
-    const project = projects[id];
-    const puzzle = puzzles[id];
-    api.panel(project.room, { logic: "Gate console", teaching: "Bug Arena", robotics: "Rover alignment" }[id], puzzle.markup, (body) => {
-      return puzzle.run(body, () => {
-        const first = api.repair(id);
-        showProject(id, api, first);
-      }, api.motion);
-    });
+  function play(id,api) {
+    const puzzle=window.stationPuzzles[id];
+    api.panel(projects[id].room,titles[id],puzzle.markup,body=>puzzle.run(body,()=>{
+      const first=api.repair(id);
+      if(first) api.close();
+      else api.panel(projects[id].room,"Test complete","<p>"+response[id]+"</p>");
+    },api.motion));
   }
-
-  function showLog(id, api, finale = false) {
-    const log = logs[id];
-    if (!api.model.logs.includes(id)) {
-      api.model.logs.push(id);
-      api.updateStatus();
-      api.save();
-    }
-    const portrait = id === "graduation" ? `<figure class="dialog-media log-portrait">
-      <img src="assets/portfolio/leyla-graduation.webp" alt="Leyla Babayeva at her ADA School graduation" width="1050" height="1400"></figure>` : "";
-    api.panel(log.room, finale ? "Station online" : log.title, `
-      ${finale ? `<p class="repair-banner">The Tesla coil is energized. All six rooms have power.</p><h3 class="log-title">${log.title}</h3>` : ""}
-      ${portrait}<p>${log.text}</p>
-      <div class="dialog-actions"><a href="about.html#reading" data-reading>Read the full station log</a></div>`, bindReadingLink);
-  }
-
-  function bindReadingLink(body) {
-    if (document.body.dataset.page === "about") {
-      body.querySelector("[data-reading]").onclick = () => {
-        document.querySelector("#reading details").open = true;
-        document.querySelector("#station-dialog").close();
-      };
-    }
-  }
-
-  function openCrew(api) {
-    const collected = api.model.logs.filter((id) => crewItems.includes(id)).length;
-    api.panel("Crew Quarters", "Crew log", `<p>Explore the three marked objects to read my story.</p>
-      <ul class="log-checklist">${crewItems.map((id) => `<li>${logs[id].title} <strong>${api.model.logs.includes(id) ? "Discovered" : "On the deck"}</strong></li>`).join("")}</ul>
-      <p class="eyebrow">${collected} / ${crewItems.length} crew logs discovered</p>
-      <div class="dialog-actions"><a href="about.html#reading" data-reading>Read the full station log</a></div>`, bindReadingLink);
-  }
-
-  function masterSwitch(api) {
-    const missing = Object.keys(projects).filter((id) => !api.model.repairs.includes(id));
-    if (api.model.core) {
-      showLog("future", api, true);
-    } else if (missing.length) {
-      api.panel("Tesla Core", "Master switch", `<p>Restore these circuits before energizing the coil:</p>
-        <ul class="log-checklist">${missing.map((id) => `<li>${projects[id].room} <strong>Offline</strong></li>`).join("")}</ul>`);
-    } else if (api.isEnergizing()) {
-      api.panel("Tesla Core", "Routing power", "<p>The circuit pulses are on their way to the coil.</p>");
-    } else {
-      api.panel("Tesla Core", "Master switch", `<p>All three circuits are online. Route the restored power to the Tesla coil.</p>
-        <div class="dialog-actions"><button type="button" class="button primary" data-energize>Energize Tesla coil</button></div>`, (body) => {
-        body.querySelector("[data-energize]").onclick = () => api.energize(() => showLog("future", api, true));
+  function open(item,api) {
+    const {id}=item;
+    if(item.requires && !api.model.repairs.includes(item.requires)) {
+      api.panel(item.title,"Waiting for power","<p>Repair the "+projects[item.requires].room+" to use this equipment.</p>");
+    } else if(stories[id]) discover(id,api);
+    else if(projects[id]) play(id,api);
+    else if(id==="crew") journal(api);
+    else if(id==="return") api.ride(false);
+    else if(id==="coil") {
+      if(api.model.repairs.length===3) api.ride(true);
+      else api.panel("Lift hall","Coil lift","<p>Restore all three circuits to power the lift. Remaining stations: "+Object.keys(projects).filter(key=>!api.model.repairs.includes(key)).map(key=>projects[key].room).join(", ")+".</p>");
+    } else if(id==="master") {
+      if(api.model.core) discover("future",api);
+      else api.panel("Tesla coil","Master switch",'<p>All three circuits are ready.</p><button class="button primary" data-energize>Energize Tesla coil</button>',body=>{
+        body.querySelector("[data-energize]").onclick=()=>api.energize(()=>discover("future",api));
       });
-    }
+    } else api.panel("Arrivals","Shift terminal","<p>Walk east to the Logic Relay, south to Crew Quarters, or follow the lower corridor to the Teaching Deck and Motor Bay. Repair all three circuits to power the coil lift.</p>");
   }
-
-  function open(item, api) {
-    const { id } = item;
-    if (item.requires && (item.requires === "core" ? !api.model.core : !api.model.repairs.includes(item.requires))) {
-      api.panel(item.room === "coil" ? "Tesla Core" : projects[item.room].room, item.title, `<p>${
-        item.requires === "core" ? "Energize the Tesla coil to open this log." : "Repair this room’s circuit to access this station."
-      }</p>`);
-    } else if (logs[id]) {
-      showLog(id, api);
-    } else if (projects[id]) {
-      if (api.model.repairs.includes(id)) showProject(id, api, false);
-      else play(id, api);
-    } else if (id === "crew") {
-      openCrew(api);
-    } else if (id === "coil") {
-      masterSwitch(api);
-    } else if (id === "certificates") {
-      api.panel("Teaching Deck", item.title, `<p>I also printed all the participation certificates.</p>
-        <div class="dialog-actions"><button class="button primary" type="button" data-project>Read the lesson log</button></div>`, (body) => {
-        body.querySelector("[data-project]").onclick = () => showProject("teaching", api, false);
-      });
-    } else if (id === "lab") {
-      const project = projects.robotics;
-      api.panel("Motor Bay", item.title, `<p>${project.text}</p>${projectFigure(project)}<div class="dialog-actions">${videoLink(project)}</div>`);
-    } else {
-      api.panel("Arrivals", "Shift terminal", `<p>Emergency power is holding. Bring the Logic Relay, Teaching Deck, and Motor Bay online in any order, then return to the Tesla Core.</p>
-        <p>Follow the corridors and approach the amber markers. Press <kbd>E</kbd>, <kbd>Space</kbd>, or Interact to use an object. The physics notebook is on the other side of this room.</p>`);
-    }
-  }
-
-  function hint(room, model) {
-    if (room === "crew") return hints.crew;
-    return model.repairs.length < 3 && !model.repairs.includes(room) ? hints[room] : undefined;
-  }
-
-  window.stationMissions = { open, hint };
+  window.stationMissions={open,journal,portfolio,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?response[id]:hints[id]};
 })();

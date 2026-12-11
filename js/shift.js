@@ -7,8 +7,7 @@
   const page = document.body.dataset.page;
   const viewport = find("#viewport");
   const canvas = find("#deck");
-  const intro = find("#open-shift");
-  const start = find("#start");
+  const tramSpawn = {x:-61, y:98};
   const interact = find("#interact");
   const nearby = find("#nearby");
   const dialog = find("#station-dialog");
@@ -20,20 +19,26 @@
     ArrowUp: [0, -1], w: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0],
     ArrowRight: [1, 0], d: [1, 0], ArrowDown: [0, 1], s: [0, 1]
   };
-  const roomDescriptions = {
-    airlock: "Check in at the shift terminal or read the physics notebook.",
-    coil: "Approach the master switch to check the core.",
-    logic: "Approach the gate console to test the two signal channels.",
-    crew: "Find the graduation photo, swimming medal, and chessboard.",
-    teaching: "Approach the Bug Arena console to program the bug.",
-    robotics: "Approach the rover console to test docking alignment."
+  const directions = {
+    tram:"Walk out onto the platform.",
+    airlock:"Head east through the lift hall to the Logic Relay.",
+    coil:"The Logic Relay is east. The Teaching Deck is south.",
+    logic:"Change the gate inputs at the relay console.",
+    darkroom:"Use the developing tray to reveal the graduation photograph.",
+    crew:"Inspect the chessboard, bookshelf, series player and volleyball.",
+    teaching:"Guide the bug to the archive printer terminal.",
+    archive:"Inspect the printer. Crew Quarters are west along the passage.",
+    robotics:"Dock the rover at the pump with its replacement part.",
+    aquatics:"Inspect the medal beside the observation window.",
+    summit:"Use the master switch beside the copper coil."
   };
+  const rewards = {logic:"Follow the cable east into the Graduation Darkroom.",teaching:"Follow the cable south into the Crew Archive.",robotics:"Follow the cable east into the Aquatics Locker."};
   const saveKey = "tesla-station-shift-v1";
   const keys = new Set();
   const pointers = new Map();
   const pulses = {};
   const pendingPulses = new Set();
-  const crewItems = ["graduation", "medal", "chess"];
+  let liftTimer;
 
   let model = load();
   let active = false;
@@ -85,7 +90,7 @@
   function activate(position, focus = true) {
     setPlayer(position);
     active = true;
-    intro.hidden = true;
+    find("#pass").hidden = roomAt(player)?.id !== "tram";
     if (focus) canvas.focus({ preventScroll: true });
     refreshNearby();
     save();
@@ -103,7 +108,7 @@
     const roomTitle = find("#shift-title");
     if (title !== roomTitle.textContent) {
       roomTitle.textContent = title;
-      find("#map-room").textContent = title;
+
     }
     nearest = undefined;
     let closest = 25;
@@ -120,35 +125,23 @@
     interact.classList.toggle("available", Boolean(nearest));
     interact.disabled = !active;
     interact.setAttribute("aria-label", nearest ? `Interact with ${nearest.title}` : "Interact");
-    const message = nearest
-      ? `${nearest.title} · Press E, Space or Interact.`
-      : roomDescriptions[room?.id] || "Follow the corridor to the next room.";
-    const next = active ? message : "Start your shift to move around the station.";
+    const id = room?.id;
+    find("#pass").hidden = id !== "tram";
+    const next = nearest ? nearest.title : "";
     if (nearby.textContent !== next) nearby.textContent = next;
+    interact.disabled = !nearest;
+    let objective = directions[id] || "Follow the corridor to the next compartment.";
+    if (model.repairs.includes(id)) objective = rewards[id];
+    if (id === "coil" && model.repairs.length === 3) objective = "Ride the lift to the Tesla coil.";
+    if (id === "darkroom" && model.logs.includes("graduation")) objective = "Return west. The Motor Bay is south of the Logic Relay.";
+    if (id === "archive" && !model.repairs.includes("teaching")) objective = "Walk west to Crew Quarters, then east to the Teaching Deck.";
+    if (id === "summit" && model.core) objective = "Station online. The return lift is to the southwest.";
+    if (find("#objective").textContent !== objective) find("#objective").textContent = objective;
   }
 
   function updateStatus() {
-    const count = model.repairs.length;
-    const power = find("#power-status");
-    const online = model.core || count === circuits.length;
-    power.classList.toggle("online", online);
-    power.textContent = model.core ? "Full power" : online ? "Core ready" : "Emergency power";
-    find("#readout").textContent = `${count} / ${circuits.length} CIRCUITS ONLINE`;
-    const crewProgress = `${crewItems.filter((item) => model.logs.includes(item)).length} / ${crewItems.length} crew logs discovered`;
-    if (find("#crew-progress").textContent !== crewProgress) find("#crew-progress").textContent = crewProgress;
-    find("#objective-title").textContent = model.core ? "Station online" : online ? "Energize the Tesla Core" : "Restore station power";
-    find("#objective").textContent = model.core
-      ? "Shift complete. Keep exploring the deck or revisit the project and crew logs."
-      : online
-        ? "All circuits are online. Return to the Tesla Core and throw the master switch."
-        : "Check the Arrivals terminal, repair the three circuits, then energize the Tesla Core.";
-    find("#circuit-meter").querySelectorAll("span").forEach((segment, index) => segment.classList.toggle("online", index < count));
-    document.querySelectorAll("[data-circuit]").forEach((row) => {
-      const repaired = model.repairs.includes(row.dataset.circuit);
-      row.classList.toggle("online", repaired);
-      row.querySelector(".circuit-state").textContent = repaired ? "Online" : "Offline";
-      row.querySelector(".circuit-symbol").textContent = repaired ? "✓" : "◇";
-    });
+    find("#readout").textContent = model.core ? "Full power" : model.repairs.length + " / 3 circuits";
+    refreshNearby();
   }
 
   function clearInputs() {
@@ -159,12 +152,13 @@
 
   function move(dx, dy, distance) {
     const length = Math.hypot(dx, dy);
-    if (!length) return;
+    if (!length || liftTimer) return;
+    deck.arrivalAt = -2000;
     const x = player.x + dx * distance / length;
     const y = player.y + dy * distance / length;
-    const permittedX = canStand(x, player.y);
+    const permittedX = canStand(x, player.y) && !facilities.blocked(x,player.y,model.repairs);
     if (permittedX) player.x = x;
-    const permittedY = canStand(player.x, y);
+    const permittedY = canStand(player.x, y) && !facilities.blocked(player.x,y,model.repairs);
     if (permittedY) player.y = y;
     player.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
     player.moving = Boolean((dx && permittedX) || (dy && permittedY));
@@ -195,6 +189,7 @@
   }
 
   function panel(label, title, markup, afterOpen) {
+    dialog.classList.remove("discovery");
     const reopening = dialog.open;
     if (panelCleanup) panelCleanup();
     panelCleanup = undefined;
@@ -230,7 +225,7 @@
       updateStatus();
       save();
       finaleTimer = setTimeout(() => {
-        if (!dialog.open && roomAt(player)?.id === "coil") showFinale();
+        if (!dialog.open && roomAt(player)?.id === "summit") showFinale();
       }, motion.matches ? 0 : 500);
     }, motion.matches ? 0 : 1510);
   }
@@ -242,9 +237,23 @@
       nearby.textContent = "Walk closer to a marked object to interact.";
       return;
     }
-    window.stationMissions.open(nearest, {
-      panel, model, motion, updateStatus, save, repair, energize, isEnergizing: () => coreTimer !== undefined
-    });
+    window.stationMissions.open(nearest, api());
+  }
+
+  function ride(up) {
+    if (liftTimer) return;
+    clearInputs();
+    viewport.classList.add("riding");
+    liftTimer = setTimeout(() => {
+      activate(up ? {x:278,y:-80} : roomPosition("coil"));
+      viewport.classList.remove("riding");
+      liftTimer = undefined;
+    }, motion.matches ? 0 : 480);
+  }
+
+  function api() {
+    return {panel,model,motion,updateStatus,save,repair,energize,ride,
+      close:()=>dialog.close(), isEnergizing:()=>coreTimer !== undefined};
   }
 
   function resetShift() {
@@ -260,7 +269,8 @@
         model = blank();
         for (const id of circuits) delete pulses[id];
         updateStatus();
-        activate(page === "about" ? roomPosition("crew") : layout.spawn, false);
+        deck.arrivalAt = performance.now();
+        activate(tramSpawn,false);
         focusBack = canvas;
         dialog.close();
       };
@@ -269,10 +279,7 @@
 
   function showHint() {
     const room = roomAt(player)?.id;
-    const fallback = model.core ? "The station is online. Visit Crew Quarters for Leyla’s personal logs."
-      : model.repairs.length === circuits.length ? "Return to the Tesla Core and use its master switch."
-        : roomDescriptions[room] || "Use the Room directory for a quick trip or follow the corridors on the map.";
-    const hint = window.stationMissions.hint(room, model) || fallback;
+    const hint = window.stationMissions.hint(room,model) || find("#objective").textContent;
     panel("Shift controls", "Hint", `<p>${hint}</p>`);
   }
 
@@ -292,7 +299,7 @@
   window.addEventListener("keydown", (event) => {
     if (!active || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
-    if (target !== document.body && !target.closest(".game-panel")) return;
+    if (target !== document.body && !target.closest("main")) return;
     const key = keyboardKey(event);
     if (Object.hasOwn(keyDirections, key)) {
       event.preventDefault();
@@ -319,20 +326,18 @@
     });
   }
 
-  const requested = new URLSearchParams(window.location.search).get("room");
-  if (layout.rooms.some((room) => room.id === requested)) {
-    activate(roomPosition(requested), false);
-  } else if (page === "about") {
-    const resume = history.state?.teslaAbout && model.position?.page === "about";
-    const position = resume ? model.position : roomPosition("crew");
-    activate(position, false);
-    history.replaceState({ ...history.state, teslaAbout: true }, "");
-  }
-  start.textContent = model.position && !active ? "Resume Shift ↗" : "Start Shift ↗";
-  start.addEventListener("click", () => {
-    activate(model.position || layout.spawn);
-    find(".game-controls").scrollIntoView({ block: "nearest" });
-  });
+  const requested = new URLSearchParams(location.search).get("room");
+  const previous = model.position;
+  let entry = previous || tramSpawn;
+  if (page === "about" && !(history.state?.archive && previous?.page === "about")) entry = {x:285,y:477};
+  if (circuits.includes(requested)) entry = roomPosition(requested);
+  if (!previous && page === "home" && !requested) deck.arrivalAt = performance.now();
+  activate(entry);
+  if (page === "about") history.replaceState({...history.state,archive:true}, "");
+  find("#journal").onclick = () => window.stationMissions.journal(api());
+  find("#read").onclick = () => window.stationMissions.portfolio(api());
+  if (page === "projects") window.stationMissions.projects(api());
+  if (location.hash === "#reading") window.stationMissions.portfolio(api());
   interact.addEventListener("click", interactWithObject);
   find("#hint").addEventListener("click", showHint);
   find("#reset").addEventListener("click", resetShift);
@@ -346,13 +351,6 @@
       focusBack.focus({ preventScroll: true });
     }
   });
-  document.querySelectorAll("[data-travel]").forEach((button) => {
-    button.addEventListener("click", () => {
-      activate(roomPosition(button.dataset.travel));
-      canvas.scrollIntoView({ block: "nearest" });
-    });
-  });
-
   updateStatus();
   refreshNearby();
   requestAnimationFrame(loop);

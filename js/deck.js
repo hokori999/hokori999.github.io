@@ -4,7 +4,7 @@
   const layout = window.stationLayout;
   const terminals = {
     airlock: ["Shift terminal", "terminal"],
-    coil: ["Master switch", "switch"],
+    coil: ["Coil lift", "switch"],
     logic: ["Gate console", "gate"],
     crew: ["Crew log", "terminal"],
     teaching: ["Bug Arena console", "bug"],
@@ -14,14 +14,20 @@
     const [title, icon] = terminals[room];
     return { id: room, room, title, icon, position, at: room === "airlock" ? { x: 87, y: 108 } : interactFrom };
   });
+  function device(id, room, title, icon, x, y, ax, ay, requires) {
+    return {id, room, title, icon, position:{x,y}, at:{x:ax,y:ay}, requires};
+  }
   objects.push(
-    { id: "notebook", room: "airlock", title: "Physics notebook", icon: "book", position: { x: 158, y: 125 }, at: { x: 158, y: 111 } },
-    { id: "graduation", room: "crew", title: "Graduation photo", icon: "photo", position: { x: 62, y: 250 }, at: { x: 62, y: 279 } },
-    { id: "medal", room: "crew", title: "Swimming medal", icon: "medal", position: { x: 167, y: 249 }, at: { x: 167, y: 278 } },
-    { id: "chess", room: "crew", title: "Chessboard", icon: "chess", position: { x: 161, y: 332 }, at: { x: 161, y: 316 } },
-    { id: "future", room: "coil", title: "Future-career log", icon: "book", position: { x: 368, y: 134 }, at: { x: 368, y: 116 }, requires: "core" },
-    { id: "certificates", room: "teaching", title: "Certificate printer", icon: "print", position: { x: 374, y: 335 }, at: { x: 374, y: 317 }, requires: "teaching" },
-    { id: "lab", room: "robotics", title: "Lab and code log", icon: "book", position: { x: 570, y: 335 }, at: { x: 570, y: 317 }, requires: "robotics" }
+    device("graduation","darkroom","Develop photograph","photo",735,82,735,99,"logic"),
+    device("certificates","archive","Collect certificate","print",320,452,320,466,"teaching"),
+    device("medal","aquatics","Swimming medal","medal",744,273,744,291,"robotics"),
+    device("lab","robotics","Rover service log","book",569,330,569,310,"robotics"),
+    device("chess","crew","Chessboard","chess",162,334,162,314),
+    device("books","crew","Bookshelf","book",54,250,54,277),
+    device("series","crew","Series player","terminal",153,248,153,277),
+    device("volleyball","crew","Volleyball","ball",104,354,104,341),
+    device("master","summit","Coil master switch","switch",322,-114,322,-99),
+    device("return","summit","Return lift","switch",275,-74,275,-78)
   );
 
   const contains = ({ x, y, w, h }, px, py) => px >= x && px <= x + w && py >= y && py <= y + h;
@@ -33,11 +39,7 @@
   };
   const doors = [[215, 96, true], [425, 96, true], [215, 292, true], [425, 292, true],
     [111, 199, false], [320, 199, false], [529, 199, false]].map(([x, y, horizontal]) => ({ x, y, horizontal, openness: 0 }));
-  const branches = {
-    logic: [[609, 81], [609, 101], [444, 101], [444, 104], [411, 104], [411, 101], [399, 101], [399, 79], [357, 79]],
-    teaching: [[400, 276], [400, 264], [328, 264], [328, 161], [328, 158], [395, 158], [395, 79], [357, 79]],
-    robotics: [[610, 276], [610, 300], [445, 300], [328, 300], [328, 158], [395, 158], [395, 79], [357, 79]]
-  };
+  const branches = window.facilities.routes;
   const circuits = Object.keys(branches);
   const emergency = "#e69b58";
   const live = "#84f6dd";
@@ -49,6 +51,8 @@
       this.reducedMotion = reducedMotion;
       this.map = new Image();
       this.engineer = new Image();
+      this.photo = new Image();
+      this.photo.src = "assets/portfolio/leyla-graduation.webp";
       this.map.src = "assets/game/station-deck.png";
       this.engineer.src = "assets/game/engineer.png";
       this.camera = null;
@@ -88,14 +92,17 @@
         canvas.width = width;
         canvas.height = height;
       }
-      const fit = Math.min(width / layout.width, height / layout.height);
-      const zoomed = active && canvas.clientWidth < 620;
-      const scale = zoomed ? Math.max(fit, Math.min(width / 235, height / 155)) : fit;
-      const pan = (coordinate, size, extent) => Math.min(extent - size / 2, Math.max(size / 2, coordinate));
-      const target = { x: pan(player.x, width / scale, layout.width), y: pan(player.y, height / scale, layout.height) };
-      if (!zoomed) {
-        this.camera = { x: layout.width / 2, y: layout.height / 2 };
-      } else if (!this.camera || this.lastScale !== scale || this.reducedMotion.matches ||
+      const scale = ratio * Math.max(1.55, Math.min(canvas.clientWidth / 245, canvas.clientHeight / 180, 3.5));
+      let target = {x:player.x, y:player.y - 12};
+      for (const gate of facilities.gates) {
+        const age = now - pulses[gate.id];
+        if (age >= 0 && age < 1400 && !this.reducedMotion.matches) {
+          const weight = Math.sin(Math.PI * age / 1400);
+          target.x += (gate.x - player.x) * weight;
+          target.y += (gate.y - player.y) * weight;
+        }
+      }
+      if (!this.camera || this.lastScale !== scale || this.reducedMotion.matches ||
         Math.hypot(target.x - this.camera.x, target.y - this.camera.y) > 110) {
         this.camera = target;
       } else {
@@ -109,20 +116,157 @@
       ctx.imageSmoothingEnabled = false;
       this.rect(0, 0, width, height, "#0a101b");
       ctx.setTransform(scale, 0, 0, scale, Math.round(width / 2 - this.camera.x * scale), Math.round(height / 2 - this.camera.y * scale));
+      for (let x=-680;x<1450;x+=28) for (let y=-650;y<1100;y+=34) {
+        const seed=Math.abs(x*19+y*37);
+        this.rect(x+seed%23,y+seed%29,1,1,seed%3 ? "#304655" : "#748891");
+      }
       ctx.drawImage(this.map, 0, 0);
+      this.drawFacilities(model,now,pulses);
       this.drawLighting(model, now, pulses);
       this.drawEquipment(model, active, nearest);
       this.drawDoors(player, elapsed);
       if (active) this.drawEngineer(player, now);
-      if (zoomed) this.drawOverview(player, model, width, ratio);
+
       return true;
+    }
+
+    arrival(now) {
+      if(this.reducedMotion.matches || this.arrivalAt === undefined) return 1;
+      return Math.max(0,Math.min(1,(now-this.arrivalAt)/1600));
+    }
+
+    drawTram(now) {
+      const ctx=this.ctx;
+      const arrival=this.arrival(now);
+      const drift=48*(1-Math.min(1,arrival/.65))**2;
+      const metal="#57636a", copper="#ad734b", dark="#162331", light="#e4ad71";
+      // Dock rails continue behind the car. The sleepers establish its speed as it brakes.
+      for(let x=-416;x<8;x+=18) {
+        this.rect(x,52,5,106,"#24303a");
+        this.rect(x+1,151,3,5,metal);
+      }
+      for(const y of [53,155]) {
+        this.rect(-421,y,430,3,"#72533e");
+        this.rect(-421,y,430,1,"#b08d69");
+      }
+      ctx.save();ctx.translate(-Math.round(drift),0);
+      const hull=(points,color)=>{
+        ctx.beginPath();ctx.moveTo(...points[0]);
+        points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+      };
+      hull([[-147,72],[-132,55],[-11,55],[3,67],[3,138],[-8,148],[-131,148],[-147,133]],metal);
+      hull([[-144,74],[-131,58],[-12,58],[0,69],[0,136],[-10,145],[-130,145],[-144,132]],dark);
+      this.rect(-132,61,121,3,copper);
+      this.rect(-132,140,120,3,copper);
+      this.rect(-135,86,128,50,"#2a3943");
+      for(let x=-132;x<-5;x+=15) for(let y=87;y<135;y+=12) {
+        this.rect(x,y,14,11,"#2e3d46");this.rect(x+1,y+1,1,1,"#6a7479");
+      }
+      // Drivers' instruments, vinyl seats, wheel housings and the maintenance case.
+      this.rect(-141,92,10,30,"#58636a");
+      this.rect(-139,93,7,9,"#162431");this.rect(-138,96,5,2,"#82c9bc");
+      for(let k=0;k<4;k++) this.rect(-137,105+3*k,4,1,k%2?light:copper);
+      for(const x of [-120,-93,-53]) {
+        this.rect(x,124,18,12,"#121e26");this.rect(x+1,123,16,8,"#466669");
+        this.rect(x+1,121,16,3,"#628182");this.rect(x+1,132,16,2,copper);
+        this.rect(x+2,148,13,4,"#17222a");this.rect(x+5,152,7,2,metal);
+      }
+      this.rect(-27,121,16,11,"#8e623f");this.rect(-28,123,18,2,light);this.rect(-23,119,8,2,metal);
+      this.rect(-125,65,114,19,"#879398");this.rect(-124,66,112,17,"#102736");
+      ctx.save();ctx.beginPath();ctx.rect(-124,66,112,17);ctx.clip();
+      for(let k=0;k<8;k++) this.rect(-150+k*23+drift,70+k%6,2,1,"#8db6bc");
+      ctx.font="bold 6px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#ffd18a";
+      ctx.fillText("TESLA STATION",-89+drift*1.5,75);ctx.restore();
+      for(const x of [-119,-58,-16]) this.rect(x,64,2,21,"#6b787d");
+      for(const y of [70,131]) {this.rect(-4,y,4,4,"#ffbf77");this.glow(-2,y,11,"#eb8b4259");}
+      const leaf=Math.round(15*(1-Math.max(0,(arrival-.65)/.35)));
+      this.rect(-3,82,5,leaf,light);this.rect(-3,112-leaf,5,leaf,light);
+      for(let k=0;k<4;k++) this.rect(-16,85+k*7,2,4,light);
+      ctx.font="bold 5px monospace";ctx.textAlign="center";ctx.fillStyle="#d7bea0";
+      ctx.fillText("MAINTENANCE TRAM",-77,138);
+      ctx.restore();
+    }
+
+    drawFacilities(model,now,pulses) {
+      const t = this.reducedMotion.matches ? 0 : now/1000;
+      const ctx = this.ctx;
+      const label = (text,x,y,color="#c6d6cf") => {
+        ctx.font="bold 6px monospace";
+        ctx.textAlign="center"; ctx.textBaseline="middle";
+        this.rect(x-ctx.measureText(text).width/2-3,y-5,ctx.measureText(text).width+6,10,"#101a24");
+        ctx.fillStyle=color; ctx.fillText(text,x,y);
+      };
+      for (const p of facilities.passages) {
+        this.rect(p.x,p.y,p.w,p.h,"#364653");
+        this.rect(p.x+2,p.y+2,p.w-4,p.h-4,"#202f3c");
+      }
+      for (const r of facilities.rooms) {
+        if (r.id==="tram") continue;
+        this.rect(r.x-2,r.y-3,r.w+4,r.h+6,"#70818a");
+        this.rect(r.x,r.y,r.w,r.h,"#172434");
+        for(let y=r.y+4;y<r.y+r.h-6;y+=11) this.rect(r.x+3,y,r.w-6,1,"#2e404f");
+        this.rect(r.x+2,r.y+2,r.w-4,25,"#303d48");
+        this.rect(r.x+4,r.y+4,r.w-8,2,model.core?"#a2f7d2":"#b68153");
+        label(r.title.toUpperCase(),r.x+r.w/2,r.y+15);
+      }
+      this.drawTram(now);
+      label("PLATFORM  →",48,89,"#f0bd76");
+      for(const gate of facilities.gates) {
+        const online=model.repairs.includes(gate.id);
+        const progress = online ? Math.min(1,Math.max(0,(now-(pulses[gate.id]??-2000)-650)/400)) : 0;
+        const length=14*(1-(this.reducedMotion.matches && online ? 1 : progress));
+        ctx.save();ctx.translate(gate.x,gate.y);if(gate.vertical)ctx.rotate(Math.PI/2);
+        this.rect(-3,-15,6,length,"#ba8d63");this.rect(-3,15-length,6,length,"#ba8d63");
+        this.rect(-3,-18,6,2,online?"#88efcc":"#ffa65e");ctx.restore();
+      }
+      // Safelight and developing baths on the darkroom bench.
+      this.rect(675,75,87,11,"#58626b");this.rect(675,86,87,4,"#303a41");
+      for(const x of [681,697,713]) {
+        this.rect(x,77,13,6,"#9b9e94");this.rect(x+1,78,11,4,"#353742");
+      }
+      this.rect(758,63,14,4,"#cf7757");this.glow(764,68,24,"#ba604b64");
+      // Archive paper cabinet and printer carriage.
+      for(const x of [258,272,355,369]) {
+        this.rect(x,438,12,22,"#54656b");
+        for(let y=440;y<459;y+=6) this.rect(x+2,y,8,3,"#25323a");
+      }
+      this.rect(302,447,36,11,"#5a6669");
+      this.rect(305,444,30,6,"#303e46");this.rect(313,450,14,3,"#111e26");
+      label("↓ CREW ARCHIVE",349,356,"#a8c5c1");
+      label("DARKROOM →",573,150,"#d6b89e");
+      label("LOCKER →",570,349,"#acd7d6");
+      label("COIL LIFT",275,150);
+      this.rect(256,105,38,2,"#a3aaa0");this.rect(256,105,2,15,"#a3aaa0");this.rect(292,105,2,15,"#a3aaa0");
+      // Pump impeller, observation glass and the moving reflections on the locker.
+      this.rect(673,260,53,24,"#0c1d2b");
+      if(model.repairs.includes("robotics")) {
+        for(let k=0;k<5;k++) this.rect(676+(k*9+t*8)%41,264+k*3,8,1,"#74c3c2");
+        ctx.save();ctx.translate(687,274);ctx.rotate(t*2);
+        this.rect(-7,-1,14,3,"#d8995f");this.rect(-1,-7,3,14,"#d8995f");ctx.restore();
+        this.glow(744,270,15,"#edc97880");
+      }
+      if(model.repairs.includes("teaching")) {
+        const feed=Math.max(0,Math.min(1,(now-(pulses.teaching??-2000))/1300));
+        this.rect(315,452,10,4+feed*12,"#efe3ba");
+        this.rect(317,455,6,1,"#94794c");
+      }
+      for(let i=0;i<6;i++) this.rect(312,-144+i*4,21,2,"#ca8854");
+      this.rect(307,-146,31,3,model.core?"#acffef":"#80959e");
+      if(model.core) this.glow(322,-144,48,"#7aeeddb0");
+      const next=["logic","teaching","robotics"].find(id=>!model.repairs.includes(id));
+      if(next) {
+        const object=objects.find(o=>o.id===next);
+        this.glow(object.at.x,object.at.y,13+2*Math.sin(t*2),"#e7aa5966");
+      }
     }
 
     drawLighting(model, now, pulses) {
       for (const room of layout.rooms) {
         const powered = model.core || model.repairs.includes(room.id);
         this.rect(room.x, room.y + 46, room.w, room.h - 46, powered ? "#62dfcb16" : "#080b1626");
-        const { x, y } = layout.terminals.find((terminal) => terminal.room === room.id).lamp;
+        const terminal = layout.terminals.find((terminal) => terminal.room === room.id);
+        if (!terminal) continue;
+        const {x,y}=terminal.lamp;
         const color = powered ? live : emergency;
         this.glow(x, y, powered ? 44 : 29, powered ? "#66ffe078" : "#ff9a4e55");
         this.rect(x - 6, y - 4, 12, 6, "#10161d");
@@ -190,6 +334,8 @@
         const usable = !item.requires || (item.requires === "core" ? model.core : model.repairs.includes(item.requires));
         const color = focused ? "#cefff4" : model.logs.includes(item.id) ? live : usable ? emergency : "#92a2aa";
         this.drawObject(item.icon, x, y, color);
+        if(item.id==="graduation" && model.logs.includes("graduation") && this.photo.naturalWidth) ctx.drawImage(this.photo,x-5,y-7,10,14);
+        if(item.id==="medal" && model.repairs.includes("robotics")) this.rect(x+2,y+1,2,2,"#fff1b6");
         const markerY = y - 13;
         ctx.save();
         ctx.translate(x, markerY);
@@ -202,8 +348,8 @@
         ctx.restore();
       }
 
-      if (!active) {
-        for (const room of layout.rooms) {
+      {
+        for (const room of layout.rooms.filter(r => !facilities.rooms.includes(r))) {
           ctx.font = "bold 7px monospace";
           const label = room.title.toUpperCase();
           const labelWidth = ctx.measureText(label).width;
@@ -237,6 +383,8 @@
           rect(-2, -3, 4, 4, "#edb889");
           rect(-4, 1, 8, 3, "#252939");
           break;
+        case "ball":
+          rect(-5,-4,10,8,"#d6d7bb"); rect(-1,-4,2,8,"#56778c"); break;
         case "medal":
           rect(-5, -5, 3, 5, "#e1a168");
           rect(2, -5, 3, 5, "#8ed4cd");
@@ -311,27 +459,15 @@
 
     drawEngineer(player, now) {
       const ctx = this.ctx;
-      const x = Math.round(player.x);
-      const y = Math.round(player.y);
+      const drift=roomAt(player)?.id==="tram" ? 48*(1-Math.min(1,this.arrival(now)/.65))**2 : 0;
+      const x = Math.round(player.x-drift);
+      const y = Math.round(player.y) - Number(!player.moving && !this.reducedMotion.matches && Math.sin(now / 500) > .75);
       const frame = player.moving && !this.reducedMotion.matches ? 1 + Math.floor(now / 110) % 2 : 0;
       this.rect(x - 8, y - 4, 16, 5, "#0a0f178f");
       ctx.drawImage(this.engineer, frame * 24, player.facing * 32, 24, 32, x - 12, y - 32, 24, 32);
     }
 
-    drawOverview(player, model, width, ratio) {
-      const ctx = this.ctx;
-      const scale = .095;
-      ctx.setTransform(ratio, 0, 0, ratio, width - 73 * ratio, 9 * ratio);
-      this.rect(0, 0, 65, 39, "#0d141ded");
-      ctx.strokeStyle = "#525f62";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(.5, .5, 64, 38);
-      for (const room of layout.rooms) {
-        const powered = model.core || model.repairs.includes(room.id);
-        this.rect(2 + room.x * scale, 1 + room.y * scale, room.w * scale, room.h * scale, powered ? "#3d897e" : "#394b58");
-      }
-      this.rect(1 + player.x * scale, player.y * scale, 3, 3, "#ffc477");
-    }
+
   }
 
   window.stationDeck = { Deck, objects, canStand, roomAt, circuits };

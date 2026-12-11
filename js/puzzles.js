@@ -330,7 +330,7 @@
     ctx.fillStyle = "#75ccba";
     ctx.font = "bold 9px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("DOCK", dock.x, 40);
+    ctx.fillText("PUMP DOCK", dock.x, 40);
     ctx.fillStyle = "#ffc07c";
     ctx.fillText("TURN", bend.x, 161);
     ctx.fillRect(bend.x - 2, bend.y - 2, 4, 4);
@@ -346,6 +346,8 @@
     ctx.fillRect(-11, -5, 17, 10);
     ctx.fillStyle = "#2b434d";
     ctx.fillRect(-6, -3, 7, 6);
+    ctx.fillStyle = "#cf8e58";
+    ctx.fillRect(-8,-3,4,6);
     ctx.fillStyle = "#ffc07c";
     ctx.fillRect(5, -4, 6, 8);
     ctx.restore();
@@ -392,7 +394,7 @@
     return () => cancelAnimationFrame(frame);
   }
 
-  const roverMarkup = `<p>The rover drives east to the turn marker, then travels a fixed distance at your chosen angle. Align it with the marked dock.</p>
+  const roverMarkup = `<p>Deliver the copper replacement part to the pump. The rover drives east to the bend, then follows your chosen turn for a fixed distance.</p>
     <canvas class="rover-track" width="640" height="348" role="img" aria-label="Rover track with a straight eastbound section and a dock up and to the right of the turn marker."></canvas>
     <fieldset class="direction"><legend>Turn direction</legend>
       <label><input type="radio" name="turn-direction" value="left" checked> Left</label>

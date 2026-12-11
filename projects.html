@@ -3,57 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101419">
+  <meta name="theme-color" content="#0a1420">
   <title>Projects · Tesla Station</title>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/scene.css">
   <script src="js/site.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/portfolio.js" defer></script>
+  <script src="js/facilities.js" defer></script>
+  <script src="js/deck.js" defer></script>
+  <script src="js/puzzles.js" defer></script>
+  <script src="js/missions.js" defer></script>
+  <script src="js/shift.js" defer></script>
 </head>
 <body data-page="projects">
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="index.html"><span class="station-mark" aria-hidden="true"></span><span>Tesla<span class="brand-light">Station</span></span></a>
-      <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a></nav>
-      <span class="header-caption">ADA UNIVERSITY <span></span> SITE 1101</span>
-    </div>
+  <header class="bridge">
+    <a class="brand" href="index.html"><span class="station-mark" aria-hidden="true"></span>Tesla Station</a>
+    <nav aria-label="Station navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a></nav>
+    <button id="read" class="read">Read portfolio</button>
   </header>
-  <main id="main" class="shell">
-    <section class="intro inner-intro" aria-labelledby="page-title">
-      <p class="eyebrow hero-label"><span class="signal-dot"></span> SITE 1101 · Project archive</p>
-      <h1 id="page-title">Engineering <em>projects</em></h1>
-    </section>
-    <section class="archive" aria-label="SITE 1101 projects">
-      <article class="project-card" id="logic">
-        <div class="project-media">
-          <figure><img src="assets/portfolio/logic-gate-example.png" alt="Two-input AND gate diagram showing input values 1 and 1 producing output 1"><figcaption>Illustrative AND gate with both inputs high</figcaption></figure><figure class="thumbnail"><img src="assets/portfolio/logic-video-thumbnail.jpg" alt="Construction of logic gates, the opening title of the team video" width="480" height="360"><figcaption>Team video thumbnail</figcaption></figure>
+  <main class="game-panel" id="viewport">
+    <canvas id="deck" tabindex="0" aria-label="Station floor. Walk with arrows or WASD and interact with E or Space."></canvas>
+    <div class="telemetry"><span class="eyebrow">Station location</span><h1 id="shift-title">Maintenance tram</h1><p id="objective" role="status">Walk out onto the platform.</p></div>
+    <aside id="pass" hidden><img src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><div><small>ENGINEER’S ID PASS</small><strong>Leyla Babayeva</strong><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p></div></aside>
+    <div class="instruments"><button id="journal">Field journal</button><button id="hint">Hint</button><button id="reset">Reset</button><span id="readout"></span></div>
+    <div class="console"><p id="nearby" role="status"></p><div class="game-controls">
+          <div class="desktop-guide"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div><span>Move</span></div>
+          <div class="touch-pad" aria-label="Movement controls">
+            <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
+            <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
+            <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
+            <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
+          </div>
+          <button type="button" class="button interact" id="interact"><kbd>E</kbd> Interact</button>
         </div>
-        <div class="project-content">
-          <p class="eyebrow">Project 1 · Logic Relay</p>
-          <h2>Logic Gates</h2><p>For our first SITE 1101 project, my team worked on logic gates. The project video records our team&#x27;s work. In the game, you can try one familiar example for yourself: select two input values and watch the output of an AND gate change.</p>
-          <div class="project-actions"><a class="button primary" href="https://youtu.be/KhctQZy1UAA">Watch project video <span aria-hidden="true">↗</span></a><a href="index.html?room=logic#shift-title">Visit Logic Relay</a></div>
         </div>
-      </article>
-      <article class="project-card" id="teaching">
-        <div class="project-media">
-          <figure><img src="assets/portfolio/bug-arena.webp" alt="Microsoft MakeCode Bug Arena editor shown in the Azerbaijani slides"><figcaption>Editor screenshot · Azerbaijani lesson deck, slide 11</figcaption></figure>
-        </div>
-        <div class="project-content">
-          <p class="eyebrow">Project 2 · Teaching Deck · Hour of Code</p>
-          <h2>Teaching Bug Arena in Azerbaijani</h2><p>I translated the Bug Arena slides into Azerbaijani and adapted them for our lesson. In a game editor, knowing what a word means is only part of the problem. You also have to find the right block and see what changes when you use it. I presented my section of the slides and taught the children how Bug Arena works in Microsoft MakeCode. I also printed all the participation certificates.</p>
-          <div class="project-actions"><a class="button primary" href="https://youtu.be/9oQDTc0QaIs">Watch project video <span aria-hidden="true">↗</span></a><a href="index.html?room=teaching#shift-title">Visit Teaching Deck</a></div>
-        </div>
-      </article>
-      <article class="project-card" id="robotics">
-        <div class="project-media">
-          <figure><img src="assets/portfolio/robot-route.webp" alt="Marked routes with bends and turns from the robotics assignment"><figcaption>Course reference image · robotics assignment, page 3</figcaption></figure>
-        </div>
-        <div class="project-content">
-          <p class="eyebrow">Project 3 · Motor Bay</p>
-          <h2>Programming a line-following robot</h2><p>Our robotics project used a LEGO Mindstorms EV3 to follow a marked route. Before we could test any code, I needed to get the team into the lab. I contacted faculty, reserved the sessions, and coordinated the arrangements. I also helped write the robot’s code. In our project video, I explain how the program works and how it relates to the robot’s movements.</p>
-          <div class="project-actions"><a class="button primary" href="https://youtu.be/O4Ov0KWldIw">Watch project video <span aria-hidden="true">↗</span></a><a href="index.html?room=robotics#shift-title">Visit Motor Bay</a></div>
-        </div>
-      </article>
-    </section>
+    <dialog id="station-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-heading"><div><p class="eyebrow" id="dialog-label"></p><h2 id="dialog-title"></h2></div><button type="button" class="small-button" id="close-dialog" aria-label="Close panel">✕</button></div>
+      <div id="dialog-content"></div>
+    </dialog>
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">

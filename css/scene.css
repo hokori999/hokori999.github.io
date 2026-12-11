@@ -1,0 +1,35 @@
+body {height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:#08121d}
+.bridge,.footer-inner {display:flex;align-items:center;justify-content:space-between}
+.bridge {background:#101b25;border-bottom:1px solid #46616b;padding:0 clamp(12px,3vw,50px);gap:1rem;min-height:52px}
+.bridge nav {align-self:stretch}.bridge nav a {padding:0 .65rem}
+.bridge button,.instruments button {border:1px solid #46626b;background:#142832;color:#d5efeb;padding:.45rem .7rem;border-radius:3px;font-weight:650}
+.bridge .read {color:#ffcc84;border-color:#876d42}.game-panel {position:relative;isolation:isolate;border:0;background:#09121d;overflow:hidden}
+#deck {visibility:visible;width:100%;height:100%;display:block;touch-action:manipulation}
+.telemetry,#pass,.instruments,.console {position:absolute;z-index:1;background:#101e29ee;border:1px solid #47616e;box-shadow:0 4px 18px #0006}
+.telemetry {top:14px;left:16px;padding:9px 15px;border-left:3px solid #eab174;max-width:min(52vw,330px);pointer-events:none}
+.telemetry h1 {font-size:clamp(1rem,2vw,1.45rem);margin:.1rem 0;color:#fff1de}
+#objective {min-height:0;margin:0;color:#b4ddd6;font-size:.85rem}
+#pass {right:16px;top:14px;width:min(315px,38%);display:flex;gap:12px;align-items:center;background:#e6dcbd;color:#242f32;padding:10px;border:4px double #887c62;transform:rotate(1deg)}
+#pass img {width:62px;height:80px;object-fit:cover}#pass small {font: .62rem var(--mono);letter-spacing:.12em}#pass strong {display:block}#pass p {font-size:.76rem;line-height:1.35}
+.instruments {bottom:13px;left:16px;display:flex;gap:5px;align-items:center;padding:5px}
+.instruments button {font-size:.75rem}#readout {font:.74rem var(--mono);color:#8cdece;padding:0 4px}
+.console {bottom:13px;right:16px;padding:6px 10px}.game-controls {padding:0;gap:1rem}#nearby {color:#ffcb81;font-size:.8rem;text-align:right;min-height:1.35em}
+.site-footer {margin:0}.footer-inner {min-height:30px;width:calc(100% - 30px);padding:0;font-size:.72rem}.footer-inner .foot-brand {display:none}.footer-inner p {order:0;width:auto}
+dialog {z-index:3}.entry {padding:.7rem 0;border-bottom:1px solid var(--line)}.entry summary {cursor:pointer;font-weight:700;color:var(--teal)}.entry p {margin:.4rem 0}.entry img {max-height:180px;object-fit:contain;display:block}
+.develop {width:100px;float:left;margin:0 14px 8px 0;animation:develop 1.5s both}@keyframes develop {from{filter:brightness(.1) sepia(1)}to{filter:none}}
+@media(max-width:700px) {
+.bridge {min-height:47px;gap:4px;padding:0 7px}.bridge .brand {font-size:.8rem;gap:4px}.bridge .station-mark {width:18px}.bridge nav {gap:0}.bridge nav a,.bridge .read {font-size:.73rem;padding:0 .3rem}.bridge .read {min-height:35px}
+.telemetry {left:7px;right:7px;top:6px;max-width:none;padding:5px 9px}.telemetry .eyebrow {display:none}
+#pass {width:min(95%,340px);max-width:none;right:7px;top:78px;padding:5px;gap:8px}#pass img {width:42px;height:55px}#pass p {font-size:.69rem}#pass strong {font-size:.84rem}
+.console {bottom:0;left:0;right:0;padding:4px 8px 7px}.instruments {bottom:83px;left:7px;padding:3px}.instruments button {padding:.32rem .48rem}
+#nearby {text-align:left}.footer-inner {min-height:22px}.game-controls {gap:.35rem}
+}
+@media(prefers-reduced-motion:reduce){.develop{animation:none}}
+.game-panel::after {content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#24303c 0 3px,#344652 4px 16px);transform:translateY(-100%);transition:transform .22s ease}
+.game-panel.riding::after {transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.game-panel::after{transition:none}}
+.reader-photo {float:left;width:75px;height:98px;object-fit:cover;margin:0 14px 8px 0}
+.archive-record {display:flow-root;border-top:1px solid var(--line);padding:1rem 0}.archive-record h3,#dialog-content>h3 {margin:.6rem 0;font-size:1.15rem}
+.archive-record figure {margin:.65rem 0}.archive-record img {display:block;max-width:100%;max-height:195px}.archive-record figcaption {color:var(--muted);font-size:.8rem}.archive-record>a {margin:.4rem .5rem 0 0}
+dialog.discovery {margin:auto 15px 95px auto;width:min(390px,calc(100% - 30px));max-height:58dvh}
+dialog.discovery::backdrop {background:#06101a25}
