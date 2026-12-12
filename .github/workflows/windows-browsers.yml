@@ -1,0 +1,24 @@
+name: Verify public station on Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  visit-station:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        browser: [edge, chrome]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test live navigation and gameplay
+        run: node .github/scripts/check-windows.mjs ${{ matrix.browser }}
+  visit-station-safari:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test public pages in Safari
+        run: |
+          sudo safaridriver --enable
+          python3 .github/scripts/check-safari.py

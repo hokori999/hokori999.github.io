@@ -1,53 +1,41 @@
-# Tesla Station
+# Tesla Station | Leyla
 
-Tesla Station is Leyla Babayeva’s English-language engineering portfolio for SITE 1101 at ADA University. A maintenance tram brings the player to a connected electrical station. Three fictional repair jobs lead to objects carrying Leyla’s real stories.
+An English-language playable engineering portfolio by Leyla Babayeva, a first-year BSEEE student at ADA University. The station repairs are fictional. The graduation portrait, academic memories, project evidence, and first-person accounts describe Leyla’s experience.
 
-## Open on macOS
+## Visit or run the station
 
-In Finder, open the `tesla-station` folder and double-click `index.html`. You can also open it from Terminal.
+Open the [public station](https://hokori999.github.io/) in a desktop or mobile browser. Home takes you to the maintenance tram, [About](https://hokori999.github.io/about.html) opens Leyla’s personal archive, and [Projects](https://hokori999.github.io/projects.html) opens the SITE 1101 mission archive. **Read portfolio** gives instructors immediate access to the academic memories, five interests, and three projects.
 
-```sh
-open "$HOME/Downloads/tesla-station/index.html"
-```
+For offline preview, open the repository’s `index.html` in a browser on Windows or macOS. The site bundles its scripts, images, and icons. Project videos open on YouTube. For a local HTTP preview, serve this folder with any static file server.
 
-Walk right out of the tram. Movement skips the arrival animation. The station works by opening the HTML file directly. A browser connection to YouTube is needed to watch the project videos. Open `about.html` to enter the Crew Archive, or `projects.html` for the project archive.
+## Controls and objectives
 
-## Play
-
-| Control | Action |
+| Input | Action |
 | --- | --- |
-| WASD or arrow keys | Walk through the station |
-| E, Space, or **Interact** | Use the marked object nearby |
-| Touch arrows and **Interact** | Hold an arrow to walk and tap Interact by an object |
-| Esc or the close button | Return from a panel |
-| **Field journal** | Reread discoveries and return to your position |
-| **Read portfolio** | Open the complete biography and project records immediately |
-| **Hint** and **Reset** | Get a room-specific clue or clear the shift after confirmation |
+| WASD, arrows, or touch arrows | Walk |
+| Click or tap a floor tile or device | Walk there and use the selected device |
+| E, Space, or Interact | Use the nearest marked object |
+| Field journal | Revisit collected stories and rewards |
+| Hint | Read a clue for the current room |
+| Escape or close button | Return from a panel |
 
-Repair the Logic Relay, Teaching Deck, and Motor Bay in any order. Build a Bug Arena program by selecting command blocks in order or dragging them into the slots. Follow the powered cable from the Logic Relay to the Graduation Darkroom, from the Teaching Deck to the Crew Archive printer, and from the Motor Bay to the Aquatics Locker. Inspect the rover’s service log and explore the crew’s games, books and sports equipment. After the three repairs, use the lift in the central hall and activate the master switch upstairs.
+Restore three project circuits in any order. Set gate inputs in the Logic Relay to open the graduation darkroom. Arrange commands in Bug Arena to reach the participation certificate printer. Adjust a rover’s turn in the Motor Bay to deliver a part to the aquatics pump. Power travels along the cables after each repair.
 
-This adventure starts a fresh save slot on its first visit. Repairs, discoveries, and position are stored locally when the browser permits. The shift stays playable in memory if storage is unavailable. Progress can differ between a direct file, a local server, and the published site.
+Explore the chessboard, bookshelf, television, volleyball, and swimming medal for five keepsakes. Collecting them all awards **Beyond the Circuit**. In the upper central hall, the three repaired circuits unlock the coil lift. **The Final Current** asks you to align three project sources before the station can power up. The completion screen includes Leyla’s note, your mission and memory totals, and a downloadable **Master of the Current** badge.
 
-## Source and media
+The browser saves repairs, position, and memories in localStorage. Achievements derive from the saved discoveries and station power state, so replaying a repair cannot increase the count. Reset and Play Again require confirmation. With storage blocked, progress lasts for the current page visit. Reduced-motion preferences shorten transitions and suppress decorative motion.
 
-- Root-level `index.html`, `about.html`, and `projects.html` contain the portfolio pages. `css/site.css` styles the shared controls and puzzles. `css/scene.css` lays out the full-window deck and instruments.
-- `js/deck.js` draws the deck and defines its interactable objects. `js/shift.js` handles movement, panels, progress, and saving. `js/puzzles.js` implements the three repairs. `js/missions.js` connects puzzles with the room logs and project rewards.
-- `js/layout.js` mirrors the supplied `assets/game/station-layout.json` so the map geometry loads under `file://`. `js/facilities.js` extends it with the tram, reward rooms, lift destination, corridors and power routes. The station floor plan and engineer sheet are supplied original pixel art.
-- Leyla supplied the graduation portrait and portfolio passages. The Logic Gates video thumbnail comes from the team video. The adjacent local AND-gate diagram illustrates the game example. The Bug Arena image is from slide 11 of the Azerbaijani lesson deck. The robotics image is a course reference from page 3 of the assignment.
-- The game uses local assets and system fonts.
+## Implementation and credits
 
-## GitHub Pages and submission
+The site uses static HTML, CSS, JavaScript, Canvas 2D, and accessible HTML controls. GitHub Pages serves the root of the `main` branch. Relative assets also support project-subpath hosting.
 
-To preview the project path from this folder, serve its parent locally.
+| Files | Purpose |
+| --- | --- |
+| `index.html`, `about.html`, `projects.html` | Direct destinations and shared station controls |
+| `js/layout.js`, `js/facilities.js`, `js/deck.js` | Floor geometry, powered routes, camera, original map art and character animation |
+| `js/shift.js`, `js/click-walk.js` | Input, movement, navigation, panels, and persistence |
+| `js/puzzles.js`, `js/final-current.js` | Three repairs, waveform synchronization and completion rewards |
+| `js/portfolio.js`, `js/memories.js`, `js/missions.js` | Project evidence, Leyla’s memories, object interactions and reading views |
+| `css/`, `assets/icons/`, `assets/rewards/` | Interface styles, tab and touch icons, and downloadable badge |
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory ..
-```
-
-Open `http://127.0.0.1:8000/tesla-station/`. The direct About and Projects paths end in `/tesla-station/about.html` and `/tesla-station/projects.html`.
-
-When ready to publish, create a public repository for this project and push these local commits. In **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, and save. [GitHub Pages publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-
-Check the live site and footer repository link. On a `github.io` project URL, the footer derives the source link from the owner and repository path. The local preview links to Leyla’s GitHub profile. The fresh local repository has no remote set.
-
-For the assignment, submit the working Pages URL, the public repository URL, and the full development conversation exported as Markdown. The original briefs and exported conversation are kept out of the public files by `.gitignore`.
+Leyla supplied her graduation portrait and personal details. The Logic Gates images are the team video thumbnail and an illustrative AND gate diagram. The Bug Arena screenshot comes from slide 11 of the Azerbaijani lesson deck. The robotics routes are a course reference from page 3 of the assignment. The shift uses the supplied station map and engineer sprite sheet.

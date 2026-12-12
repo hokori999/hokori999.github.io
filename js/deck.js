@@ -382,7 +382,19 @@
         const focused = item === nearest;
         const usable = !item.requires || (item.requires === "core" ? model.core : model.repairs.includes(item.requires));
         const color = focused ? "#cefff4" : model.logs.includes(item.id) ? live : usable ? emergency : "#92a2aa";
-        this.drawObject(item.icon, x, y, color);
+        const beat = focused && !this.reducedMotion.matches ? (1-Math.cos(performance.now()/330))/2 : 0;
+        this.drawObject(item.icon, x, y-(item.id==="volleyball"?Math.round(4*beat):0), color);
+        if(item.id==="chess") {
+          const file=Math.round(beat)*3;
+          this.rect(x-4+file,y-4,3,2,"#f1dbb1");this.rect(x-3+file,y-6,2,3,"#f1dbb1");
+        }
+        if(item.id==="series") {
+          this.rect(x-8,y-5,16,10,"#7f6857");this.rect(x-6,y-4,11,7,focused?"#86dacf":"#334852");
+          this.rect(x-5,y-3+Math.round(beat*3),8,1,"#628a8d");
+        }
+        if(item.id==="books" && focused) {
+          this.rect(x,y-5,2+Math.round(4*beat),8,"#ead6a9");this.rect(x-5,y-5,5,8,"#d6c09a");
+        }
         if(item.id==="graduation" && model.logs.includes("graduation") && this.photo.naturalWidth) ctx.drawImage(this.photo,x-5,y-7,10,14);
         if(item.id==="medal" && model.repairs.includes("robotics")) {
           const reflection=this.reducedMotion.matches ? 1 : (1+Math.sin(performance.now()/650))/2;

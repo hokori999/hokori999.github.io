@@ -41,6 +41,7 @@
   const pulses = {};
   const pendingPulses = new Set();
   let liftTimer;
+  let walkingTo;
 
   let model = load();
   let active = false;
@@ -85,6 +86,7 @@
   }
 
   function setPlayer(position) {
+    walkingTo=null;
     Object.assign(player, position, { moving: false, facing: 0 });
     deck.camera = null;
   }
@@ -153,6 +155,7 @@
   }
 
   function clearInputs() {
+    walkingTo = null;
     keys.clear();
     pointers.clear();
     player.moving = false;
@@ -185,7 +188,18 @@
         dx += x;
         dy += y;
       }
-      move(Math.sign(dx), Math.sign(dy), elapsed * 91);
+      if (dx || dy) walkingTo = null;
+      if (walkingTo && walkingTo.path.length) {
+        const point = walkingTo.path[0];
+        const distance = Math.hypot(point.x-player.x,point.y-player.y);
+        move(point.x-player.x,point.y-player.y,Math.min(distance,elapsed*91));
+        if (Math.hypot(point.x-player.x,point.y-player.y)<.1) walkingTo.path.shift();
+        else if (!player.moving) walkingTo=null;
+      } else if (walkingTo) {
+        const item=walkingTo.item;
+        walkingTo=null;
+        if(item && Math.hypot(player.x-item.at.x,player.y-item.at.y)<28) window.stationMissions.open(item,api());
+      } else move(Math.sign(dx), Math.sign(dy), elapsed * 91);
       if (player.moving) refreshNearby();
       if (dirty && time - lastSaved > 650) save();
     }
@@ -300,6 +314,7 @@
     if (!active || dialog.open || event.button !== 0) return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
+    walkingTo=null;
     pointers.set(event.pointerId, button.dataset.move);
     move(...keyDirections[button.dataset.move], 4);
     refreshNearby();
@@ -324,6 +339,13 @@
   });
   window.addEventListener("keyup", (event) => keys.delete(keyboardKey(event)));
   window.addEventListener("blur", clearInputs);
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    model=load();
+    if (page==="home") activate(tramSpawn);
+    if (page==="about") {activate({x:285,y:477});window.stationMissions.about(api());}
+    updateStatus();
+  });
   window.addEventListener("pagehide", () => { if (dirty) save(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearInputs(); });
 
@@ -362,9 +384,13 @@
     const point = new DOMPoint((event.clientX-bounds.left)*canvas.width/bounds.width,
       (event.clientY-bounds.top)*canvas.height/bounds.height).matrixTransform(deck.worldTransform.inverse());
     const item = objects.find(o => Math.abs(point.x-o.position.x)<14 && Math.abs(point.y-o.position.y+6)<18);
-    if (!item || roomAt(player)?.id !== item.room) return;
-    if (Math.hypot(player.x-item.at.x,player.y-item.at.y) <= 28) window.stationMissions.open(item,api());
-    else nearby.textContent="Walk closer to "+item.title+".";
+    const target=item ? item.at : point;
+    const allowed=(x,y)=>canStand(x,y) && !facilities.blocked(x,y,model.repairs);
+    if(!allowed(target.x,target.y)) return;
+    const path=window.stationPath(player,target,allowed);
+    if(path) walkingTo={path,item};
+    else nearby.textContent="That route is closed.";
+    canvas.focus({preventScroll:true});
   });
   interact.addEventListener("click", interactWithObject);
   find("#hint").addEventListener("click", showHint);
