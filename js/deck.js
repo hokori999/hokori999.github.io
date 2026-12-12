@@ -26,6 +26,9 @@
     device("books","crew","Bookshelf","book",54,250,54,277),
     device("series","crew","Series player","terminal",153,248,153,277),
     device("volleyball","crew","Volleyball","ball",104,354,104,341),
+    device("student","archive","University ID","photo",267,443,267,459),
+    device("notebook","archive","Physics notebook","book",367,443,367,459),
+    device("ambition","archive","Career notes","book",366,494,366,480),
     device("master","summit","Coil master switch","switch",322,-114,322,-99),
     device("return","summit","Return lift","switch",275,-74,275,-78)
   );

@@ -1,17 +1,10 @@
 (() => {
   "use strict";
-  const { logs, projects } = window.portfolio;
+  const { projects } = window.portfolio;
   const stories = {
-    graduation:{ title:"The graduation photograph", text:logs.graduation.text, short:"I graduated from ADA School with a 2.98 GPA. Now I’m studying for my BSEEE at ADA University." },
-    notebook:{title:"From physics to the workbench",text:logs.notebook.text,short:"What I love about physics is the moment a calculation turns into a prediction."},
-    certificates:{title:"The participation certificate",text:projects.teaching.text,short:"I translated the Bug Arena slides into Azerbaijani and adapted them for our lesson."},
-    medal:{title:"The swimming medal",text:logs.medal.text,short:"Before university, I swam competitively and earned medals. Choosing engineering as my career changed where I put my time."},
-    lab:{title:"The rover’s service log",text:projects.robotics.text,short:"I contacted faculty, reserved the sessions, and coordinated the arrangements. I also helped write the robot’s code."},
-    chess:{title:"The chessboard",text:logs.chess.text,short:"Chess and a long-running story both give me a reason to pay attention to an earlier move."},
-    books:{title:"Bookshelf",text:logs.chess.text,short:"When I have an evening away from coursework, I like to play chess, read, or watch a series."},
-    series:{title:"Series player",text:logs.chess.text,short:"Game of Thrones is one of my favourites."},
-    volleyball:{title:"Volleyball",text:logs.medal.text,short:"Swimming is a hobby for me now, and I also play volleyball for fun."},
-    future:{title:"A note to my future self",text:logs.future.text,short:logs.future.text.split(". ")[0]+"."}
+    ...window.stationMemories,
+    certificates:{title:"The participation certificate",text:projects.teaching.text},
+    lab:{title:"The rover’s service log",text:projects.robotics.text}
   };
   const response = {
     logic:"The Graduation Darkroom door has power. Walk east from the relay and use the developing tray.",
@@ -36,23 +29,34 @@
   function missionArchive(api) {
     api.panel("Station records","Mission archive",archive());
   }
+  const academic = ["student","graduation","notebook","future"];
+  const hobbies = Object.keys(stories).filter(id => stories[id].token);
+  function about(api) {
+    api.panel("Crew Archive","About Leyla",`<div class="archive-identity"><img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla’s ADA School graduation"><h3>Leyla Babayeva</h3><p>First-year BSEEE student · ADA University</p></div>
+      <h3>Academic memories</h3>${academic.map(entry).join("")}<h3>Off duty</h3>${hobbies.map(entry).join("")}
+      <div class="dialog-actions"><button class="button primary" data-leave>Explore the archive →</button></div>`,body=>{
+      body.querySelector("[data-leave]").onclick=api.close;
+    });
+  }
   function portfolio(api) {
     api.panel("Instructor access","Read portfolio",`<img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><h3>Leyla Babayeva</h3><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p><h3>Personal field journal</h3>
-      ${["graduation","notebook","medal","chess","future"].map(entry).join("")}<h3>Mission archive</h3>${archive()}`);
+      ${[...academic,...hobbies].map(entry).join("")}<h3>Mission archive</h3>${archive()}`);
   }
   function journal(api) {
     const discovered=Object.keys(stories).filter(id=>api.model.logs.includes(id));
-    api.panel("Crew Archive","Field journal",discovered.length ? discovered.map(entry).join("") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>");
+    api.panel("Crew Archive","Field journal",discovered.length ? (hobbies.every(key=>api.model.logs.includes(key)) ? "<p class=repair-banner>Beyond the Circuit · All five hobby keepsakes</p>" : "") + discovered.map(entry).join("") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>");
   }
   function discover(id,api) {
     const first=!api.model.logs.includes(id);
     const ids=id==="graduation"?["graduation","notebook"]:[id];
     ids.forEach(key=>{if(!api.model.logs.includes(key)) api.model.logs.push(key);});
     api.save();api.updateStatus();
-    const photo=id==="graduation" ? `<img class="reader-photo ${first?"develop":""}" src="assets/portfolio/leyla-graduation.webp" alt="Developed photograph of Leyla at her ADA School graduation">` : "";
-    api.panel("Leyla’s field journal",stories[id].title,`${photo}<p>${stories[id].short}</p>
-      ${id==="graduation"?"<p>"+stories.notebook.short+"</p>":""}${ids.map(entry).join("")}
-      <div class="dialog-actions"><button class="button" data-journal>Open field journal</button></div>`, body=>{
+    const story=stories[id];
+    const photo=id==="graduation" ? `<img class="reader-photo ${first?"develop":""}" src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation">` : "";
+    const token=story.token ? `<div class="memento ${id}"><i aria-hidden="true">${story.art}</i><span>${story.token} · Collected</span></div>` : "";
+    const secret=first && story.token && hobbies.every(key=>api.model.logs.includes(key)) ? '<p class="repair-banner">Secret achievement unlocked · Beyond the Circuit</p>' : "";
+    api.panel("Leyla’s field journal",story.title,`${photo}${token}<p>${story.text}</p>${secret}
+      ${id==="graduation"?entry("notebook"):""}<div class="dialog-actions"><button class="button" data-journal>Open field journal</button></div>`,body=>{
       body.querySelector("[data-journal]").onclick=()=>journal(api);
     });
     document.querySelector("#station-dialog").classList.add("discovery");
@@ -71,7 +75,8 @@
       api.panel(item.title,"Waiting for power","<p>Repair the "+projects[item.requires].room+" to use this equipment.</p>");
     } else if(stories[id]) discover(id,api);
     else if(projects[id]) play(id,api);
-    else if(id==="crew") journal(api);
+    else if(id==="crew") about(api);
+    else if(id==="ambition") discover("future",api);
     else if(id==="return") api.ride(false);
     else if(id==="coil") {
       if(api.model.repairs.length===3) api.ride(true);
@@ -83,5 +88,5 @@
       });
     } else api.panel("Arrivals","Shift terminal","<p>Walk east to the Logic Relay, south to Crew Quarters, or follow the lower corridor to the Teaching Deck and Motor Bay. Repair all three circuits to power the coil lift.</p>");
   }
-  window.stationMissions={open,journal,portfolio,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?undefined:hints[id]};
+  window.stationMissions={open,journal,portfolio,about,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?undefined:hints[id]};
 })();

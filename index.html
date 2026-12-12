@@ -13,6 +13,7 @@
   <script src="js/facilities.js" defer></script>
   <script src="js/deck.js" defer></script>
   <script src="js/puzzles.js" defer></script>
+  <script src="js/memories.js" defer></script>
   <script src="js/missions.js" defer></script>
   <script src="js/shift.js" defer></script>
 </head>
@@ -25,7 +26,7 @@
   <main class="game-panel" id="viewport">
     <canvas id="deck" tabindex="0" aria-label="Station floor. Walk with arrows or WASD and interact with E or Space."></canvas>
     <div class="telemetry"><span class="eyebrow">Station location</span><h1 id="shift-title">Maintenance tram</h1><p id="objective" role="status">Walk out onto the platform.</p></div>
-    <aside id="pass" hidden><img src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><div><small>ENGINEER’S ID PASS</small><strong>Leyla Babayeva</strong><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p></div></aside>
+    <aside id="pass" hidden><img src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><div><small>ENGINEER’S ID PASS</small><strong>Leyla Babayeva</strong><p>I’m a first-year Electrical and Electronics Engineering student at ADA University. Physics drew me here. I like following an idea from a circuit diagram to something I can see working.</p><button id="explore" class="pass-button">Continue exploring →</button></div></aside>
     <div class="instruments"><button id="journal">Field journal</button><button id="hint">Hint</button><button id="reset">Reset</button><span id="readout"></span></div>
     <div class="console"><p id="nearby" role="status"></p><div class="game-controls">
           <div class="desktop-guide"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span> or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div><span>Move</span></div>

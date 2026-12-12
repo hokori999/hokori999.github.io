@@ -339,13 +339,17 @@
 
   const requested = new URLSearchParams(location.search).get("room");
   const previous = model.position;
-  let entry = previous || tramSpawn;
-  if (page === "about" && !(history.state?.archive && previous?.page === "about")) entry = {x:285,y:477};
+  // A navigation selects a destination. Only a reload resumes that page in place.
+  const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  const resume = reloaded && previous?.page === page;
+  let entry = page === "about" ? {x:285,y:477} : tramSpawn;
+  if (resume) entry = previous;
   if (circuits.includes(requested)) entry = roomPosition(requested);
-  if (!previous && page === "home" && !requested) deck.arrivalAt = performance.now();
+  if (entry === tramSpawn) deck.arrivalAt = performance.now();
+  find("#explore").onclick = () => activate(previous && roomAt(previous)?.id !== "tram" ? previous : layout.spawn);
   if(model.core) deck.finalPowerAt = -4000;
   activate(entry);
-  if (page === "about") history.replaceState({...history.state,archive:true}, "");
+  if (page === "about" && !resume) window.stationMissions.about(api());
   find("#journal").onclick = () => window.stationMissions.journal(api());
   find("#read").onclick = () => window.stationMissions.portfolio(api());
   if (page === "projects") window.stationMissions.projects(api());
