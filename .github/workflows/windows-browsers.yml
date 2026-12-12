@@ -1,4 +1,4 @@
-name: Verify public station on Windows
+name: Verify public station in desktop browsers
 on: workflow_dispatch
 permissions:
   contents: read
@@ -21,4 +21,11 @@ jobs:
       - name: Test public pages in Safari
         run: |
           sudo safaridriver --enable
-          python3 .github/scripts/check-safari.py
+          python3 .github/scripts/check-webdriver.py safari
+  visit-station-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test public pages in Firefox
+        run: python3 .github/scripts/check-webdriver.py firefox

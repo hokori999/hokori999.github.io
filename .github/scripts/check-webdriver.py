@@ -1,6 +1,7 @@
-"""Verify the published station using Safari on a disposable macOS runner."""
+"""Verify the published station using WebDriver on a disposable runner."""
 import json
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -19,7 +20,14 @@ def request(method, endpoint, body=None):
         return json.load(reply)["value"]
 
 
-driver = subprocess.Popen(["safaridriver", "-p", str(PORT)])
+browser = sys.argv[1]
+caps = {"browserName": browser}
+if browser == "firefox":
+    caps["moz:firefoxOptions"] = {"args": ["-headless"]}
+    command = ["geckodriver", "--port", str(PORT)]
+else:
+    command = ["safaridriver", "-p", str(PORT)]
+driver = subprocess.Popen(command)
 session = None
 try:
     for _ in range(30):
@@ -28,7 +36,7 @@ try:
             break
         except OSError:
             time.sleep(0.25)
-    result = request("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "safari"}}})
+    result = request("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
     session = "/session/" + result["sessionId"]
 
     def evaluate(expression):
@@ -50,7 +58,7 @@ try:
             assert "The Mentalist" in evaluate("document.querySelector('dialog[open]').textContent")
         else:
             assert evaluate("document.querySelectorAll('.archive-record').length") == 3
-    print("Passed with Safari", result["capabilities"]["browserVersion"])
+    print("Passed with", browser, result["capabilities"]["browserVersion"])
 finally:
     if session:
         request("DELETE", session)
