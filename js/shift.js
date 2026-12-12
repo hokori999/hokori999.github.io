@@ -210,7 +210,7 @@
     requestAnimationFrame(loop);
   }
 
-  function panel(label, title, markup, afterOpen) {
+  function panel(label, title, markup, afterOpen, reader = false) {
     dialog.classList.remove("discovery");
     const reopening = dialog.open;
     if (panelCleanup) panelCleanup();
@@ -220,7 +220,13 @@
     find("#dialog-label").textContent = label;
     find("#dialog-title").textContent = title;
     content.innerHTML = markup;
-    if (!reopening) dialog.showModal();
+    if (!reopening) {
+      dialog.classList.toggle("reader",reader);
+      if(reader) {
+        for(const child of viewport.children) if(child!==dialog) child.inert=true;
+        dialog.show();
+      } else dialog.showModal();
+    }
     dialog.scrollTop = 0;
     closeDialog.focus({ preventScroll: true });
     if (afterOpen) panelCleanup = afterOpen(content);
@@ -275,7 +281,7 @@
   }
 
   function api() {
-    return {panel,model,motion,updateStatus,save,repair,energize,ride,
+    return {panel,reader:(label,title,markup,bind)=>panel(label,title,markup,bind,true),model,motion,updateStatus,save,repair,energize,ride,
       reset:resetShift, close:()=>dialog.close()};
   }
 
@@ -325,6 +331,9 @@
   }
 
   window.addEventListener("keydown", (event) => {
+    if (event.key==="Escape" && dialog.open && dialog.classList.contains("reader")) {
+      event.preventDefault();dialog.close();return;
+    }
     if (!active || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
     if (target !== document.body && !target.closest("main")) return;
@@ -397,6 +406,10 @@
   find("#reset").addEventListener("click", resetShift);
   closeDialog.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
+    if (dialog.classList.contains("reader")) {
+      for(const child of viewport.children) child.inert=false;
+      dialog.classList.remove("reader");
+    }
     if (panelCleanup) panelCleanup();
     panelCleanup = undefined;
     for (const id of pendingPulses) pulses[id] = performance.now();

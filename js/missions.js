@@ -27,19 +27,19 @@
       </article>`).join("");
   }
   function missionArchive(api) {
-    api.panel("Station records","Mission archive",archive());
+    api.reader("Station records","Mission archive",archive());
   }
   const academic = ["student","graduation","notebook","future"];
   const hobbies = Object.keys(stories).filter(id => stories[id].token);
   function about(api) {
-    api.panel("Crew Archive","About Leyla",`<div class="archive-identity"><img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla’s ADA School graduation"><h3>Leyla Babayeva</h3><p>First-year BSEEE student · ADA University</p></div>
+    api.reader("Crew Archive","About Leyla",`<div class="archive-identity"><img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla’s ADA School graduation"><h3>Leyla Babayeva</h3><p>First-year BSEEE student · ADA University</p></div>
       <h3>Academic memories</h3>${academic.map(entry).join("")}<h3>Off duty</h3>${hobbies.map(entry).join("")}
       <div class="dialog-actions"><button class="button primary" data-leave>Explore the archive →</button></div>`,body=>{
       body.querySelector("[data-leave]").onclick=api.close;
     });
   }
   function portfolio(api) {
-    api.panel("Instructor access","Read portfolio",`<img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><h3>Leyla Babayeva</h3><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p><h3>Personal field journal</h3>
+    api.reader("Instructor access","Read portfolio",`<img class="reader-photo" src="assets/portfolio/leyla-graduation.webp" alt="Leyla at her ADA School graduation"><h3>Leyla Babayeva</h3><p>I’m Leyla, a first-year Electrical and Electronics Engineering student at ADA University. Physics is what drew me here.</p><h3>Personal field journal</h3>
       ${[...academic,...hobbies].map(entry).join("")}<h3>Mission archive</h3>${archive()}`);
   }
   function journal(api) {

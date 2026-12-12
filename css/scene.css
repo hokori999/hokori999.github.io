@@ -48,3 +48,6 @@ body[data-page=about] #deck {animation:archive-arrival .55s ease-out}
 .phase-controls {display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.25rem 0}.phase-controls output {font: .9rem var(--mono);color:var(--teal)}
 .reward {text-align:center;background:radial-gradient(ellipse,#183b4b,transparent 70%);padding:1rem}.reward img {display:block;margin:0 auto;filter:drop-shadow(0 0 10px #61e1ed40)}.reward h3 {color:#ffd291;letter-spacing:.1em;margin:.45rem 0}
 @media(prefers-reduced-motion:no-preference){.reward img{animation:badge-arrival .7s ease-out}@keyframes badge-arrival{from{transform:scale(.78) translateY(10px);opacity:.2}}}
+
+dialog.reader[open] {position:absolute;inset:0;margin:auto;height:fit-content;max-height:calc(100% - 16px)}
+.game-panel:has(dialog.reader[open])::before {content:"";position:absolute;inset:0;z-index:2;background:#060b12ad}
