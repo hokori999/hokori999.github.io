@@ -143,6 +143,7 @@
       ctx.drawImage(this.map, 0, 0);
       this.drawFacilities(model,now,pulses);
       this.drawLighting(model, now, pulses);
+      this.worldTransform = ctx.getTransform();
       this.drawEquipment(model, active, nearest);
       this.drawDoors(player, elapsed);
       if(this.lift && !this.reducedMotion.matches) {
@@ -278,7 +279,22 @@
       }
       for(let i=0;i<6;i++) this.rect(312,-144+i*4,21,2,"#ca8854");
       this.rect(307,-146,31,3,model.core?"#acffef":"#80959e");
-      if(model.core) this.glow(322,-144,48,"#7aeeddb0");
+      for (const [index,x] of [278,322,366].entries()) {
+        const active=model.repairs.includes(circuits[index]);
+        this.rect(x-8,-153,16,5,active?"#6bdadc":"#354752");
+        this.line([[x,-151],[x,-147],[322,-147]],active?"#68d6cd":"#45525c");
+      }
+      if(model.core) {
+        this.glow(322,-144,48,"#7aeeddb0");
+        for (const side of [-1,1]) {
+          const offset=2*Math.sin(t*2);
+          this.line([[322,-145],[322+side*9,-153+offset],[322+side*13,-149],[322+side*27,-155-offset],[322+side*37,-151]],"#affaff",1.5);
+        }
+        for(let i=0;i<12;i++) this.rect(297+(i*13)%48,-135-(i*7+t*6)%25,1,1,"#a3e8ec");
+      }
+      // Glass-fronted swimming trophy cabinet surrounding the medal mount.
+      this.line([[730,282],[730,260],[758,260],[758,282],[730,282]],"#829ca5");
+      this.rect(731,281,27,2,"#a47d55");
       const next=["logic","teaching","robotics"].find(id=>!model.repairs.includes(id));
       if(next) {
         const object=objects.find(o=>o.id===next);

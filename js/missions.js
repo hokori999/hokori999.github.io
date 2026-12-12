@@ -44,7 +44,10 @@
   }
   function journal(api) {
     const discovered=Object.keys(stories).filter(id=>api.model.logs.includes(id));
-    api.panel("Crew Archive","Field journal",discovered.length ? (hobbies.every(key=>api.model.logs.includes(key)) ? "<p class=repair-banner>Beyond the Circuit · All five hobby keepsakes</p>" : "") + discovered.map(entry).join("") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>");
+    api.panel("Crew Archive","Field journal",discovered.length ? (hobbies.every(key=>api.model.logs.includes(key)) ? "<p class=repair-banner>Beyond the Circuit · All five hobby keepsakes</p>" : "") + discovered.map(entry).join("") + (api.model.core ? '<button class="button" data-reward>View your achievement badge</button>' : "") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>", body => {
+      const badge = body.querySelector("[data-reward]");
+      if (badge) badge.onclick = () => window.finalCurrent.reward(api,stories);
+    });
   }
   function discover(id,api) {
     const first=!api.model.logs.includes(id);
@@ -82,10 +85,9 @@
       if(api.model.repairs.length===3) api.ride(true);
       else api.panel("Lift hall","Coil lift","<p>Restore all three circuits to power the lift. Remaining stations: "+Object.keys(projects).filter(key=>!api.model.repairs.includes(key)).map(key=>projects[key].room).join(", ")+".</p>");
     } else if(id==="master") {
-      if(api.model.core) discover("future",api);
-      else api.panel("Tesla coil","Master switch",'<p>All three circuits are ready.</p><button class="button primary" data-energize>Energize Tesla coil</button>',body=>{
-        body.querySelector("[data-energize]").onclick=()=>api.energize(()=>discover("future",api));
-      });
+      const reward = () => window.finalCurrent.reward(api,stories);
+      if(api.model.core) reward();
+      else window.finalCurrent.synchronize(api,reward);
     } else api.panel("Arrivals","Shift terminal","<p>Walk east to the Logic Relay, south to Crew Quarters, or follow the lower corridor to the Teaching Deck and Motor Bay. Repair all three circuits to power the coil lift.</p>");
   }
   window.stationMissions={open,journal,portfolio,about,projects:missionArchive,hint:(id,model)=>model.repairs.includes(id)?undefined:hints[id]};

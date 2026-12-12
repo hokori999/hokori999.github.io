@@ -30,7 +30,7 @@
     archive:"Inspect the printer. Crew Quarters are west along the passage.",
     robotics:"Dock the rover at the pump with its replacement part.",
     aquatics:"Inspect the medal beside the observation window.",
-    summit:"Use the master switch beside the copper coil."
+    summit:"The Final Current · Synchronize the three project sources at the coil."
   };
   const rewards = {logic:"Follow the cable east into the Graduation Darkroom.",teaching:"Follow the cable south into the Crew Archive.",robotics:"Follow the cable east into the Aquatics Locker."};
   const mementos = {logic:"graduation",teaching:"certificates",robotics:"medal"};
@@ -224,11 +224,13 @@
   function energize(showFinale) {
     if (coreTimer !== undefined || model.core || model.repairs.length !== circuits.length) return;
     dialog.close();
+    if (!model.logs.includes("future")) model.logs.push("future");
+    model.core = true;
+    save();
     deck.finalPowerAt = performance.now();
     find("#objective").textContent = "Sending power from the repaired circuits to the Tesla coil…";
     coreTimer = setTimeout(() => {
       coreTimer = undefined;
-      model.core = true;
       updateStatus();
       save();
       finaleTimer = setTimeout(() => {
@@ -260,14 +262,14 @@
 
   function api() {
     return {panel,model,motion,updateStatus,save,repair,energize,ride,
-      close:()=>dialog.close()};
+      reset:resetShift, close:()=>dialog.close()};
   }
 
-  function resetShift() {
+  function resetShift(onCancel) {
     panel("Shift controls", "Reset this shift?", `<p>Clear the repaired circuits, discovered logs, and saved position on this browser.</p>
       <div class="dialog-actions"><button type="button" class="button" data-cancel>Cancel</button>
       <button type="button" class="button primary" data-confirm>Reset shift</button></div>`, (body) => {
-      body.querySelector("[data-cancel]").onclick = () => dialog.close();
+      body.querySelector("[data-cancel]").onclick = typeof onCancel === "function" ? onCancel : () => dialog.close();
       body.querySelector("[data-confirm]").onclick = () => {
         clearTimeout(coreTimer);
         clearTimeout(finaleTimer);
@@ -354,6 +356,16 @@
   find("#read").onclick = () => window.stationMissions.portfolio(api());
   if (page === "projects") window.stationMissions.projects(api());
   if (location.hash === "#reading") window.stationMissions.portfolio(api());
+  canvas.addEventListener("click", event => {
+    if (!deck.worldTransform || dialog.open || liftTimer) return;
+    const bounds = canvas.getBoundingClientRect();
+    const point = new DOMPoint((event.clientX-bounds.left)*canvas.width/bounds.width,
+      (event.clientY-bounds.top)*canvas.height/bounds.height).matrixTransform(deck.worldTransform.inverse());
+    const item = objects.find(o => Math.abs(point.x-o.position.x)<14 && Math.abs(point.y-o.position.y+6)<18);
+    if (!item || roomAt(player)?.id !== item.room) return;
+    if (Math.hypot(player.x-item.at.x,player.y-item.at.y) <= 28) window.stationMissions.open(item,api());
+    else nearby.textContent="Walk closer to "+item.title+".";
+  });
   interact.addEventListener("click", interactWithObject);
   find("#hint").addEventListener("click", showHint);
   find("#reset").addEventListener("click", resetShift);

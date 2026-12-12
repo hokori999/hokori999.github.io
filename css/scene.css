@@ -44,3 +44,7 @@ body[data-page=about] #deck {animation:archive-arrival .55s ease-out}
 @keyframes ball-bounce {0%,60%{transform:translateY(-12px)}35%,100%{transform:translateY(0)}}
 @keyframes medal-light {50%{filter:drop-shadow(0 0 9px #ecc56b);transform:rotate(6deg)}}
 }
+.phase {padding:.45rem .65rem;border:1px solid #467278;margin:.65rem 0;min-width:0}.phase legend {color:#b4e9e6;font-size:.86rem}.phase svg {display:block;width:100%;height:32px;background:#0e2029}.phase polyline {fill:none;stroke:#70e4e2;stroke-width:1.6;vector-effect:non-scaling-stroke}.phase .reference {stroke:#ffd5a3;stroke-dasharray:4 3}
+.phase-controls {display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.25rem 0}.phase-controls output {font: .9rem var(--mono);color:var(--teal)}
+.reward {text-align:center;background:radial-gradient(ellipse,#183b4b,transparent 70%);padding:1rem}.reward img {display:block;margin:0 auto;filter:drop-shadow(0 0 10px #61e1ed40)}.reward h3 {color:#ffd291;letter-spacing:.1em;margin:.45rem 0}
+@media(prefers-reduced-motion:no-preference){.reward img{animation:badge-arrival .7s ease-out}@keyframes badge-arrival{from{transform:scale(.78) translateY(10px);opacity:.2}}}
