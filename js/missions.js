@@ -44,7 +44,7 @@
   }
   function journal(api) {
     const discovered=Object.keys(stories).filter(id=>api.model.logs.includes(id));
-    api.panel("Crew Archive","Field journal",discovered.length ? (hobbies.every(key=>api.model.logs.includes(key)) ? "<p class=repair-banner>Beyond the Circuit · All five hobby keepsakes</p>" : "") + discovered.map(entry).join("") + (api.model.core ? '<button class="button" data-reward>View your achievement badge</button>' : "") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>", body => {
+    api.panel("Crew Archive","Field journal",discovered.length ? (hobbies.every(key=>api.model.logs.includes(key)) ? "<p class=repair-banner>Beyond the Circuit · All five hobby keepsakes</p>" : "") + discovered.map(entry).join("") + (api.model.finalCurrent ? '<button class="button" data-reward>View your achievement badge</button>' : "") : "<p>Your field journal is empty. Inspect objects aboard the station to collect Leyla’s stories.</p>", body => {
       const badge = body.querySelector("[data-reward]");
       if (badge) badge.onclick = () => window.finalCurrent.reward(api,stories);
     });
@@ -86,7 +86,7 @@
       else api.panel("Lift hall","Coil lift","<p>Restore all three circuits to power the lift. Remaining stations: "+Object.keys(projects).filter(key=>!api.model.repairs.includes(key)).map(key=>projects[key].room).join(", ")+".</p>");
     } else if(id==="master") {
       const reward = () => window.finalCurrent.reward(api,stories);
-      if(api.model.core) reward();
+      if(api.model.finalCurrent) reward();
       else window.finalCurrent.synchronize(api,reward);
     } else api.panel("Arrivals","Shift terminal","<p>Walk east to the Logic Relay, south to Crew Quarters, or follow the lower corridor to the Teaching Deck and Motor Bay. Repair all three circuits to power the coil lift.</p>");
   }

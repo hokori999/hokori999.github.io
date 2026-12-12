@@ -57,7 +57,7 @@
   const player = { ...layout.spawn, facing: 0, moving: false };
 
   function blank() {
-    return { repairs: [], logs: [], core: false, position: null };
+    return { repairs: [], logs: [], core: false, finalCurrent: false, position: null };
   }
 
   function load() {
@@ -68,7 +68,8 @@
       const logs = [...new Set(saved.logs.filter((id) => typeof id === "string"))];
       const position = saved.position;
       const validPosition = position && Number.isFinite(position.x) && Number.isFinite(position.y) && canStand(position.x, position.y);
-      return { repairs, logs, core: saved.core === true && repairs.length === circuits.length, position: validPosition ? position : null };
+      const core = saved.core === true && repairs.length === circuits.length;
+      return { repairs, logs, core, finalCurrent: core && saved.finalCurrent === true, position: validPosition ? position : null };
     } catch {
       return blank();
     }
@@ -145,7 +146,7 @@
     if (id === "coil" && model.repairs.length === 3) objective = "Ride the lift to the Tesla coil.";
     if (id === "darkroom" && model.logs.includes("graduation")) objective = "Return west. " + nextTask;
     if (id === "archive" && !model.repairs.includes("teaching")) objective = "Walk west to Crew Quarters, then east to the Teaching Deck.";
-    if (id === "summit" && model.core) objective = "Station online. The return lift is to the southwest.";
+    if (id === "summit" && model.finalCurrent) objective = "Station online. The return lift is to the southwest.";
     if (find("#objective").textContent !== objective) find("#objective").textContent = objective;
   }
 
@@ -242,10 +243,11 @@
   }
 
   function energize(showFinale) {
-    if (coreTimer !== undefined || model.core || model.repairs.length !== circuits.length) return;
+    if (coreTimer !== undefined || model.finalCurrent || model.repairs.length !== circuits.length) return;
     dialog.close();
     if (!model.logs.includes("future")) model.logs.push("future");
     model.core = true;
+    model.finalCurrent = true;
     save();
     deck.finalPowerAt = performance.now();
     find("#objective").textContent = "Sending power from the repaired circuits to the Tesla coil…";
